@@ -15,10 +15,11 @@
         .sidebar h3 { margin: 0 0 10px 0; font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; }
         .filter-group { display: flex; flex-direction: column; gap: 8px; }
         .filter-group label { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
-        .filter-group label.disabled { color: #94a3b8; cursor: not-allowed; }
         .info-card { background: #cbd5e1; padding: 16px; border-radius: 8px; font-size: 13px; line-height: 1.5; color: #1e293b; }
         .main-content { padding: 24px; display: flex; flex-direction: column; gap: 20px; overflow-x: auto; }
-        .week-note { background: white; padding: 12px; border-radius: 6px; border: 1px solid #cbd5e1; width: max-content; font-weight: bold; font-size: 15px; color: #111827; }
+        .date-pagination { display: flex; align-items: center; gap: 12px; background: white; padding: 12px; border-radius: 6px; border: 1px solid #cbd5e1; width: max-content; }
+        .date-pagination button { padding: 6px 12px; font-weight: bold; border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; cursor: pointer; }
+        .date-display { font-weight: bold; font-size: 15px; color: #111827; min-width: 120px; text-align: center; }
         .legend-bar { display: flex; gap: 16px; font-size: 13px; font-weight: 500; }
         .legend-item { display: flex; align-items: center; gap: 6px; }
         .box-key { width: 16px; height: 16px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.1); }
@@ -34,12 +35,7 @@
         .status-available { background-color: #22c55e !important; }
         .btn-submit { background: #0284c7; color: white; border: none; font-weight: bold; padding: 14px 28px; cursor: pointer; align-self: flex-start; border-radius: 4px; font-size: 15px; box-shadow: 0 2px 4px rgba(2,132,199,0.2); }
         .btn-submit:hover { background: #0369a1; }
-        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-        .status-text { font-size: 14px; color: #475569; min-height: 20px; margin: 0; }
-        .error-banner { background: #fee2e2; padding: 12px; border-radius: 6px; border-left: 4px solid #ef4444; font-size: 14px; display: none; }
     </style>
-    <script src="auth.js" data-require-login></script>
-    <script src="ui.js"></script>
 </head>
 <body>
 
@@ -55,20 +51,22 @@
                 <h3>Select Context</h3>
                 <div class="filter-group">
                     <label><input type="radio" name="view" checked> My Schedule</label>
-                    <label class="disabled" title="Not available yet"><input type="radio" name="view" disabled> Group Overview</label>
+                    <label><input type="radio" name="view"> Group Overview</label>
                 </div>
             </div>
             <div class="info-card">
                 <strong>Instructions:</strong><br>
-                Click a time slot to select it as available (Green). Click it again to deselect it and mark it as busy/unavailable (Grey). Your availability repeats every week, then choose Confirm to save it.
+                Click a time slot to select it as available (Green). Click it again to deselect it and mark it as busy/unavailable (Grey).
             </div>
         </div>
 
         <div class="main-content">
-            <div class="error-banner" id="page-error" role="alert"></div>
-
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                <div class="week-note">Your weekly availability</div>
+                <div class="date-pagination">
+                    <button onclick="shiftDate(-1)">&lt;</button>
+                    <span class="date-display" id="date-label">Week of Nov 2, 2026</span>
+                    <button onclick="shiftDate(1)">&gt;</button>
+                </div>
 
                 <div class="legend-bar">
                     <div class="legend-item"><div class="box-key" style="background-color: #f1f5f9;"></div> Busy / Unavailable</div>
@@ -91,82 +89,83 @@
 
                 <div id="matrix-rows-target"></div>
             </div>
-
-            <button class="btn-submit" id="save-btn" onclick="confirmActiveBooking()" disabled>
+            
+            <button class="btn-submit" onclick="confirmActiveBooking()">
                 Confirm Weekly Availability
             </button>
-            <p class="status-text" id="save-status"></p>
         </div>
     </div>
 
     <script>
-        const el = UI.el;
-        const byId = (id) => document.getElementById(id);
-        let availability = {};
+        const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        const hoursData = ['09:00 AM', '10:00 AM', '11:00 AM', '12:00 PM', '01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM'];
+        let currentDayOffset = 0;
 
-        function showPageError(message) {
-            const box = byId('page-error');
-            box.textContent = message || '';
-            box.style.display = message ? 'block' : 'none';
+        function loadSavedAvailability() {
+            const saved = localStorage.getItem('globalWeeklyAvailability');
+            return saved ? JSON.parse(saved) : {};
         }
 
         function renderSchedulerGrid() {
-            const container = byId('matrix-rows-target');
-            container.replaceChildren();
+            const container = document.getElementById('matrix-rows-target');
+            container.innerHTML = '';
+            const savedAvailability = loadSavedAvailability();
 
-            UI.DAYS.forEach((day) => {
-                const selected = new Set(availability[day] || []);
-                const row = el('div', { class: 'grid-row' }, el('div', { class: 'label-cell' }, day));
+            daysOfWeek.forEach(day => {
+                const row = document.createElement('div');
+                row.className = 'grid-row';
 
-                UI.HOURS.forEach((hour) => {
-                    const block = el('div', {
-                        class: 'time-chunk' + (selected.has(hour) ? ' status-available' : ''),
-                        role: 'button',
-                        tabindex: '0',
-                        'aria-label': day + ' ' + UI.hourLabel(hour),
-                    });
+                const label = document.createElement('div');
+                label.className = 'label-cell';
+                label.innerText = day;
+                row.appendChild(label);
+
+                hoursData.forEach(hour => {
+                    const block = document.createElement('div');
+                    block.className = 'time-chunk';
+                    
+                    block.setAttribute('data-day', day);
+                    block.setAttribute('data-hour', hour);
+
+                    if (savedAvailability[day] && savedAvailability[day].includes(hour)) {
+                        block.classList.add('status-available');
+                    }
+
                     block.addEventListener('click', () => {
-                        const set = new Set(availability[day] || []);
-                        if (set.has(hour)) set.delete(hour); else set.add(hour);
-                        availability[day] = [...set];
-                        block.classList.toggle('status-available', set.has(hour));
-                        byId('save-status').textContent = 'You have unsaved changes.';
+                        block.classList.toggle('status-available');
                     });
-                    row.append(block);
+                    
+                    row.appendChild(block);
                 });
 
-                container.append(row);
+                container.appendChild(row);
             });
         }
 
-        async function confirmActiveBooking() {
-            const button = byId('save-btn');
-            const status = byId('save-status');
-            showPageError('');
-            button.disabled = true;
-            status.textContent = 'Saving...';
-            try {
-                await UI.saveSchedule(availability);
-                status.textContent = 'Weekly availability saved. Your home dashboard schedule is updated.';
-            } catch (err) {
-                status.textContent = '';
-                showPageError('Could not save your schedule. ' + err.message);
-            } finally {
-                button.disabled = false;
-            }
+        function shiftDate(direction) {
+            currentDayOffset += direction * 7;
+            const targetDate = new Date();
+            targetDate.setDate(targetDate.getDate() + currentDayOffset);
+            document.getElementById('date-label').innerText = "Week of " + targetDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            renderSchedulerGrid(); 
         }
 
-        async function init() {
-            try {
-                availability = await UI.loadSchedule();
-                renderSchedulerGrid();
-                byId('save-btn').disabled = false;
-            } catch (err) {
-                showPageError('Could not load your schedule. ' + err.message);
-            }
+        function confirmActiveBooking() {
+            const stateMap = {};
+            
+            document.querySelectorAll('.time-chunk.status-available').forEach(block => {
+                const day = block.getAttribute('data-day');
+                const hour = block.getAttribute('data-hour');
+                
+                if (!stateMap[day]) stateMap[day] = [];
+                stateMap[day].push(hour);
+            });
+
+            localStorage.setItem('globalWeeklyAvailability', JSON.stringify(stateMap));
+            alert("Weekly availability saved! Your home dashboard schedule matrix has been updated.");
         }
 
-        init();
+        renderSchedulerGrid();
     </script>
 </body>
 </html>
