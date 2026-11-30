@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create account - Group Time Management</title>
+    <script src="auth.js" data-guest-only></script>
+    <style>
+        body { margin: 0; font-family: sans-serif; background-color: #f0fdfa; color: #1e293b; }
+        nav { display: flex; gap: 16px; padding: 16px; background-color: #1e293b; }
+        nav a { color: #fff; text-decoration: none; font-size: 16px; font-weight: bold; }
+        .auth-card { max-width: 400px; margin: 48px auto; padding: 28px; background: white; border-radius: 8px; border: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 16px; }
+        .auth-card h1 { margin: 0; font-size: 24px; }
+        .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; }
+        .field input { padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 15px; }
+        .field input:focus-visible { outline: 2px solid #0284c7; outline-offset: 1px; }
+        .field small { color: #64748b; font-weight: normal; }
+        .btn-primary { padding: 12px 16px; background: #0284c7; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 15px; }
+        .btn-primary:hover { background: #0369a1; }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+        .alert-banner { background: #fee2e2; padding: 12px; border-radius: 6px; border-left: 4px solid #ef4444; font-size: 14px; display: none; }
+        .switch-link { font-size: 14px; color: #64748b; }
+        .switch-link a { color: #0284c7; font-weight: bold; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="login.html">Group Time Management</a>
+    </nav>
+
+    <form class="auth-card" id="register-form" novalidate>
+        <h1>Create account</h1>
+        <div class="alert-banner" id="error-box" role="alert"></div>
+
+        <label class="field">Name <small>Optional</small>
+            <input type="text" id="name" autocomplete="name" maxlength="100">
+        </label>
+        <label class="field">Email
+            <input type="email" id="email" autocomplete="email" required>
+        </label>
+        <label class="field">Password <small>At least 6 characters</small>
+            <input type="password" id="password" autocomplete="new-password" required>
+        </label>
+        <label class="field">Confirm password
+            <input type="password" id="confirm" autocomplete="new-password" required>
+        </label>
+
+        <button type="submit" class="btn-primary" id="submit-btn">Create account</button>
+        <p class="switch-link" style="margin:0;">Already have an account? <a href="login.html">Log in</a></p>
+    </form>
+
+    <script>
+        const form = document.getElementById('register-form');
+        const errorBox = document.getElementById('error-box');
+        const submitBtn = document.getElementById('submit-btn');
+
+        function showError(message) {
+            errorBox.textContent = message;
+            errorBox.style.display = 'block';
+        }
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            errorBox.style.display = 'none';
+
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirm').value;
+
+            if (!email) { showError('Enter your email.'); return; }
+            if (password.length < 6) { showError('Password must be at least 6 characters.'); return; }
+            if (password !== confirm) { showError('Passwords do not match.'); return; }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating account...';
+            try {
+                await Auth.register(name, email, password);
+                window.location.replace(Auth.LANDING_PAGE);
+            } catch (err) {
+                showError(err.message);
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Create account';
+            }
+        });
+    </script>
+</body>
+</html>
