@@ -22,6 +22,11 @@ const clientDir = path.join(
   'client',
 );
 
+// Hosts like Render put one proxy in front of the app. Trusting it makes
+// req.ip the visitor's real address, so rate limits are per person
+// instead of one shared limit for the whole site.
+app.set('trust proxy', 1);
+
 app.use(cors({ origin: env.CORS_ORIGIN }));
 app.use(express.json({ limit: '100kb' }));
 app.use(express.static(clientDir));

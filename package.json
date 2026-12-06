@@ -9,6 +9,7 @@
   "scripts": {
     "test": "vitest run",
     "start": "tsx src/app.ts",
+    "start:prod": "npm run migrate:up && npm start",
     "build": "tsc",
     "dev": "tsx watch src/app.ts",
     "migrate:up": "tsx src/db/migrator.ts up",

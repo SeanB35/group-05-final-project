@@ -63,6 +63,10 @@ npm run migrate:up
 npm run dev                      # or: npm start
 ```
 
+## Deploying to Render
+
+`render.yaml` describes the whole setup: a free web service built from the `Dockerfile` and a free Postgres database. In Render choose **New > Blueprint**, pick this repo, and apply. The JWT secrets are generated for you and `DATABASE_URL` is filled in from the database. The container runs `npm run start:prod`, which applies migrations and then starts the server, and Render checks `/health`.
+
 ## Environment variables
 
 All configuration comes from the environment. Nothing secret is stored in the code, and the server refuses to start without the required values.

@@ -11,4 +11,5 @@ COPY src ./src
 ENV NODE_ENV=production
 EXPOSE 3000
 
-CMD ["npm", "start"]
+# Apply any new migrations, then start the server
+CMD ["npm", "run", "start:prod"]
