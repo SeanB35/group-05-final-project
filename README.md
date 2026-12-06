@@ -4,23 +4,41 @@ Group 5 final project. A group scheduling app with an otter theme. Members of a 
 
 ![OtterSync home page](docs/screenshot-home.png)
 
-Stack: Node.js, TypeScript, Express, Kysely, Postgres.
+Stack: TypeScript everywhere. React 19 + React Router + Vite for the frontend, Node.js + Express + Kysely + Postgres for the API.
 
-This repository holds both the API and the frontend. The pages in `src/client` are served by the same server at http://localhost:3000.
+This repository holds both. The React app lives in `web/`, is built into `web/dist`, and is served by the same Express server at http://localhost:3000, so one Render service runs everything.
 
 ## Pages
 
-| Page        | File                                          | What it does                                                          |
-| ----------- | --------------------------------------------- | --------------------------------------------------------------------- |
-| Log in      | `login.html`                                  | Sign in. Logged-out visitors are sent here from every other page      |
-| Sign up     | `register.html`                               | Make an account                                                       |
-| Home        | `index.html`                                  | Your groups, invites waiting on you, notifications, today's free time |
-| Groups      | `group.html?id=<id>`                          | A group's events and members. Create events, answer Going / Can't go  |
-| Event       | `event.html?id=<id>`                          | Pick the hours you're free for one event. Open to anyone invited      |
-| My Schedule | `schedule.html`                               | Your usual weekly free hours, used to plan events                     |
-| Shared      | `theme.css`, `auth.js`, `ui.js`, `img/`       | Styles, login/session handling, small helpers, otter artwork          |
+| Page        | Address        | File (`web/src/pages/`) | What it does                                                                    |
+| ----------- | -------------- | ----------------------- | ------------------------------------------------------------------------------- |
+| Log in      | `/login`       | `LoginPage.tsx`         | Sign in. Logged-out visitors are sent here from every other page                |
+| Sign up     | `/register`    | `RegisterPage.tsx`      | Make an account                                                                 |
+| Home        | `/`            | `HomePage.tsx`          | Your groups, invites waiting on you, notifications, today's free time           |
+| Groups      | `/groups`      | `GroupsPage.tsx`        | Every group you're in, and making a new one                                     |
+| Group       | `/groups/:id`  | `GroupPage.tsx`         | Events and members. Create events, edit/delete the group (admins), invite, leave |
+| Event       | `/events/:id`  | `EventPage.tsx`         | Pick your free hours, answer Going/Can't go, edit/cancel, weather forecast      |
+| My Schedule | `/schedule`    | `SchedulePage.tsx`      | Your usual weekly free hours, used to fill in event times                       |
+| Account     | `/account`     | `AccountPage.tsx`       | Edit your name and email, notification settings, delete your account            |
 
-The otter drawings in `images/` are the originals from the team. The copies in `src/client/img/` are cropped and compressed for the web.
+Shared code: `web/src/api/` (login session, API calls with token refresh), `web/src/lib/` (time zone and schedule helpers), `web/src/components/` (layout, pop-ups, forms) and `web/src/theme.css`.
+
+The otter drawings in `images/` are the originals from the team. The copies in `web/public/img/` are cropped and compressed for the web.
+
+## Rubric checklist
+
+| Requirement                         | Where                                                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| TypeScript, Node.js, Express, React | `src/` (API), `web/` (React + TypeScript)                                                               |
+| Sign up, log in, session            | `/api/auth/*`, JWT access + refresh tokens, `web/src/api/client.ts`                                     |
+| User: full CRUD                     | Create: sign up. Read: `/account`. Update: `PUT /api/account/profile`. Delete: `DELETE /api/account`    |
+| Group: full CRUD                    | `POST/GET/PUT/DELETE /api/groups[/:id]`, on the Home, Groups and Group pages                            |
+| Event: full CRUD                    | `POST /api/groups/:id/events`, `GET/PUT/DELETE /api/events/:id`, on the Group and Event pages           |
+| Related tables                      | users, groups, group_members, events, event_invites, open_time_blocks, notifications, ...               |
+| Tests                               | `tests/` (Vitest + Supertest), every endpoint                                                           |
+| Deployed with Postgres              | Render, see below                                                                                       |
+| Extra: DevOps (CI)                  | `.github/workflows/ci.yml` runs lint, type checks, tests and the React build on every push and PR       |
+| Extra: external API                 | Weather for confirmed events from [Open-Meteo](https://open-meteo.com) (`src/modules/weather/`)          |
 
 - Node.js 22, TypeScript (strict), Express 4
 - PostgreSQL 17 in Docker
@@ -60,8 +78,26 @@ Stop with `docker compose down`. Add `-v` to also delete the database volume.
 docker compose up -d db          # just Postgres
 npm install
 npm run migrate:up
-npm run dev                      # or: npm start
+npm run build:web                # build the React app once
+npm run dev                      # API + built app on http://localhost:3000
 ```
+
+### Working on the React app
+
+Run the API and the Vite dev server side by side. Vite reloads the page as you edit and passes `/api` calls to the API.
+
+```bash
+npm run dev          # terminal 1: API on port 3000
+npm run dev:web      # terminal 2: React app on http://localhost:5173
+```
+
+## Weather forecasts (external API)
+
+Events can have a location, like `Charlotte, NC`. Once an event is confirmed, the event page shows the forecast for that hour: temperature, conditions and chance of rain. The server calls two free Open-Meteo APIs (no key needed): the geocoding API turns the place name into coordinates, and the forecast API gives the hourly forecast. Results are cached for 30 minutes, requests time out after 5 seconds, and if the service is down the page just says so. Forecasts only reach 16 days ahead. The tests replace `fetch` with a fake, so they never call the real service.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request: `npm ci`, `npm run lint` (ESLint plus type checks for the API and the React app), `npm test` and `npm run build:web`. Results show on the pull request. Render deploys `main` automatically after it changes.
 
 ## Deploying to Render
 
@@ -138,8 +174,19 @@ Other rules:
 ## Project structure
 
 ```
+web/                     React + TypeScript frontend (Vite)
+  index.html             Page shell
+  public/img/            Otter artwork, logo, favicon
+  src/
+    main.tsx, App.tsx    Entry point and routes
+    pages/               One component per page
+    components/          Layout, route guards, pop-up, group and event forms
+    api/                 Session storage, API calls with token refresh
+    lib/                 Time zone conversion, weekly schedule helpers
+    theme.css            Pastel otter theme
+.github/workflows/ci.yml Lint, type check, test and build on every push and PR
 src/
-  app.ts                 Express app, CORS, rate limiting, route mounting
+  app.ts                 Express app, CORS, rate limiting, route mounting, serves web/dist
   config/env.ts          Validated environment configuration
   db/
     database.ts          Kysely instance
@@ -149,7 +196,7 @@ src/
     seed.ts              Sample data
   middleware/            auth, authorize (group member and admin), validate, rate limiter, error handler
   modules/<name>/        routes -> controller -> service, plus Zod validation
-    auth account home groups events notifications invites support mailer
+    auth account home groups events notifications invites support mailer weather
   utils/                 jwt, password, formatting helpers
 tests/                   Vitest and Supertest suites
 docs/openapi.yaml        API reference
@@ -166,12 +213,12 @@ Summary (all routes are under `/api` and need a bearer token unless noted):
 | Area          | Endpoints                                                                                                                                                   |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Auth          | `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` (these four need no token), `GET /auth/me`                             |
-| Account       | `GET` and `PUT /account/profile`, `GET` and `PUT /account/preferences`                                                                                      |
+| Account       | `GET` and `PUT /account/profile`, `DELETE /account`, `GET` and `PUT /account/preferences`                                                                                      |
 | Home          | `GET /home`                                                                                                                                                 |
 | My Schedule   | `GET`, `PUT` and `DELETE /schedule` (reusable weekly availability: `{"availability":{"Monday":["09:00","13:00"]}}`, hours as `09:00` or `9:00 AM`)          |
 | Groups        | `GET /groups`, `POST /groups`, `GET`, `PUT`, `DELETE /groups/{id}`, `POST /groups/{id}/invites`, `DELETE` and `PATCH /groups/{id}/members/{userId}`         |
 | Group invites | `GET /group-invites`, `POST /group-invites/{id}/accept`, `POST /group-invites/{id}/decline`                                                                 |
-| Events        | `GET` and `POST /groups/{groupId}/events`, `GET` and `DELETE /events/{id}`, `PUT /events/{id}/respond`, `GET` and `POST /events/{id}/availability`          |
+| Events        | `GET` and `POST /groups/{groupId}/events`, `GET`, `PUT` and `DELETE /events/{id}`, `GET /events/{id}/weather`, `PUT /events/{id}/respond`, `GET` and `POST /events/{id}/availability`          |
 | Notifications | `GET /notifications?filter=all\|invites\|updates`, `GET /notifications/unread-count`, `PATCH /notifications/{id}/read`, `POST /notifications/mark-all-read` |
 | Support       | `POST /support/contact` (token optional)                                                                                                                    |
 | Health        | `GET /health` (outside `/api`)                                                                                                                              |
