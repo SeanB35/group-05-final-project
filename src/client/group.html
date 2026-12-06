@@ -77,7 +77,7 @@
             <p class="error-text" id="event-error" role="alert"></p>
             <div class="modal-buttons">
                 <button class="btn btn-light" onclick="toggleEventModal(false)">Cancel</button>
-                <button class="btn" onclick="createEvent()" id="event-btn">Create event</button>
+                <button class="btn" id="event-btn">Create event</button>
             </div>
         </div>
     </div>
@@ -256,7 +256,11 @@
             if (e.key === 'Escape') toggleEventModal(false);
         });
 
-        async function createEvent() {
+        // Not called createEvent: inline onclick handlers look up names on document
+        // first, and document.createEvent already exists.
+        byId('event-btn').addEventListener('click', () => saveNewEvent());
+
+        async function saveNewEvent() {
             const errorBox = byId('event-error');
             errorBox.textContent = '';
             const name = byId('event-name').value.trim();
