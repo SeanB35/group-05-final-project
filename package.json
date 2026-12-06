@@ -11,12 +11,14 @@
     "start": "tsx src/app.ts",
     "start:prod": "npm run migrate:up && npm start",
     "build": "tsc",
+    "build:web": "vite build --config web/vite.config.ts",
     "dev": "tsx watch src/app.ts",
+    "dev:web": "vite --config web/vite.config.ts",
     "migrate:up": "tsx src/db/migrator.ts up",
     "migrate:down": "tsx src/db/migrator.ts down",
     "seed": "tsx src/db/seed.ts",
     "test:watch": "vitest",
-    "lint": "eslint . && tsc --noEmit",
+    "lint": "eslint . && tsc --noEmit && tsc --noEmit -p web",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -41,6 +43,9 @@
     "jsonwebtoken": "^9.0.3",
     "kysely": "^0.27.6",
     "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -51,7 +56,10 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@types/supertest": "^6.0.3",
+    "@vitejs/plugin-react": "^5.2.0",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.13.0",
@@ -61,6 +69,7 @@
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.72.1",
+    "vite": "^7.3.8",
     "vitest": "^1.6.1"
   },
   "allowScripts": {

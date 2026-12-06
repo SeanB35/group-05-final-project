@@ -79,7 +79,7 @@ a { color: var(--otter); }
   height: 250px;
   border-radius: 10px;
   border: 2px solid var(--sea-dark);
-  background: var(--sea) url("img/banner.jpg") center 45% / cover no-repeat;
+  background: var(--sea) url("/img/banner.jpg") center 45% / cover no-repeat;
 }
 .banner-text {
   position: absolute;
@@ -296,11 +296,42 @@ input:focus-visible, .btn:focus-visible, a:focus-visible, [role="button"]:focus-
 /* ---------- login and register ---------- */
 .auth-wrap { max-width: 760px; margin: 40px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr; gap: 0; }
 @media (min-width: 700px) { .auth-wrap { grid-template-columns: 260px 1fr; } }
-.auth-art { background: var(--sea) url("img/otter-standing.jpg") center / cover no-repeat; border-radius: 10px 0 0 10px; border: 2px solid var(--sea-dark); border-right: none; min-height: 420px; }
+.auth-art { background: var(--sea) url("/img/otter-standing.jpg") center / cover no-repeat; border-radius: 10px 0 0 10px; border: 2px solid var(--sea-dark); border-right: none; min-height: 420px; }
 @media (max-width: 699px) { .auth-art { display: none; } }
 .auth-card { background: var(--paper); border: 2px solid var(--sea-dark); border-radius: 10px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
 @media (min-width: 700px) { .auth-card { border-radius: 0 10px 10px 0; } }
 .auth-card .btn { padding: 11px 16px; font-size: 15px; }
+
+/* ---------- added with the React version ---------- */
+.btn-danger { background: var(--rose); border-color: #b5626c; color: #7a2a33; }
+.btn-danger:hover { background: var(--rose-dark); }
+.btn-small { padding: 4px 10px; font-size: 12px; }
+.user-box a { color: var(--ink); text-decoration: none; }
+.user-box a:hover { text-decoration: underline; }
+select {
+  font: inherit;
+  font-size: 15px;
+  padding: 8px 10px;
+  border: 1px solid var(--sea-dark);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+}
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.weather {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+.weather .temp { font-family: Georgia, serif; font-size: 30px; color: var(--otter-dark); }
+.danger-zone { border: 1px solid #d48c94; background: #fff6f6; border-radius: 10px; padding: 20px; }
+.danger-zone h2 { color: #8f2f3a; }
+.form-stack { display: flex; flex-direction: column; gap: 12px; max-width: 420px; }
+.member-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 
 @media (max-width: 600px) {
   .topbar { padding: 10px 14px; }

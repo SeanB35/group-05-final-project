@@ -6,20 +6,17 @@ import eslintConfigPrettier from 'eslint-config-prettier';
 export default tseslint.config(
   // Global ignores
   {
-    ignores: ['dist/**', 'node_modules/**'],
+    ignores: ['dist/**', 'node_modules/**', 'web/dist/**'],
   },
   // Core JS settings
   {
     files: ['**/*.{js,mjs,cjs,ts,mts,cts}'],
     languageOptions: { globals: globals.node },
   },
-  // The pages in src/client run in the browser, not Node
+  // The React app in web/ runs in the browser, not Node
   {
-    files: ['src/client/**/*.js'],
-    languageOptions: {
-      sourceType: 'script',
-      globals: { ...globals.browser, Auth: 'readonly', UI: 'readonly' },
-    },
+    files: ['web/src/**/*.{ts,tsx}'],
+    languageOptions: { globals: globals.browser },
   },
   // Recommended configs
   js.configs.recommended,
