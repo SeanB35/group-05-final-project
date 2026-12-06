@@ -25,7 +25,12 @@ export default tseslint.config(
   // Custom overrides for student skeletons
   {
     rules: {
-      '@typescript-eslint/no-unused-vars': 'warn',
+      // Names starting with _ are unused on purpose, like the 4th argument
+      // Express needs to recognize an error handler
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
       '@typescript-eslint/no-explicit-any': 'warn',
     },
   },

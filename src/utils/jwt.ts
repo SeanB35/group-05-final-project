@@ -9,7 +9,7 @@ export interface TokenPayload {
 
 export function signAccessToken(payload: TokenPayload): string {
   const options: SignOptions = {
-    expiresIn: env.JWT_EXPIRES_IN as any,
+    expiresIn: env.JWT_EXPIRES_IN as SignOptions['expiresIn'],
   };
   return jwt.sign(payload, env.JWT_SECRET, options);
 }
@@ -20,7 +20,7 @@ export function verifyAccessToken(token: string): TokenPayload {
 
 export function signRefreshToken(payload: TokenPayload): string {
   const options: SignOptions = {
-    expiresIn: env.JWT_REFRESH_EXPIRES_IN as any,
+    expiresIn: env.JWT_REFRESH_EXPIRES_IN as SignOptions['expiresIn'],
     jwtid: crypto.randomUUID(),
   };
   return jwt.sign(payload, env.JWT_REFRESH_SECRET, options);
