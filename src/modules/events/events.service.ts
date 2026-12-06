@@ -8,6 +8,7 @@ import {
   normalizeEmails,
 } from '../../utils/format.js';
 import { queueEmail } from '../mailer/mailer.service.js';
+import { forecastFor } from '../weather/weather.service.js';
 import { notifyUser } from '../notifications/notifications.dispatch.js';
 import {
   endTimeForClient,
@@ -27,6 +28,7 @@ interface EventRecord {
   name: string;
   min_duration_minutes: number;
   min_attendees: number;
+  location: string | null;
   status: 'Waiting for people' | 'Needs your reply' | 'Confirmed' | 'Cancelled';
   confirmed_start_time: Date | null;
   confirmed_end_time: Date | null;
@@ -64,6 +66,7 @@ export function summarizeEvent(
     duration: `At least ${formatDuration(e.min_duration_minutes)}`,
     minDurationMinutes: e.min_duration_minutes,
     minAttendees: e.min_attendees,
+    location: e.location,
     people: `Needs ${e.min_attendees} people`,
     pct: `${pct}%`,
     progress: `${yesCount} of ${e.min_attendees} said yes`,
@@ -122,6 +125,7 @@ export class EventsService {
       name: string;
       minDurationMinutes: number;
       minAttendees: number;
+      location?: string;
       inviteEmails?: string[];
     },
   ) {
@@ -164,6 +168,7 @@ export class EventsService {
           name: data.name.trim(),
           min_duration_minutes: data.minDurationMinutes,
           min_attendees: data.minAttendees,
+          location: data.location?.trim() || null,
           status: 'Waiting for people',
         })
         .returningAll()
@@ -218,6 +223,7 @@ export class EventsService {
         name: event.name,
         minDurationMinutes: event.min_duration_minutes,
         minAttendees: event.min_attendees,
+        location: event.location,
         status: event.status,
         invitedCount: emails.length,
       };
@@ -277,10 +283,8 @@ export class EventsService {
   }
 
   static async getEventById(eventId: number, currentUserId: number) {
-    const { event, invite, isCreator } = await this.loadEventForUser(
-      eventId,
-      currentUserId,
-    );
+    const { event, invite, isCreator, membership } =
+      await this.loadEventForUser(eventId, currentUserId);
 
     const group = await db
       .selectFrom('groups')
@@ -314,6 +318,8 @@ export class EventsService {
       groupName: group?.name,
       creatorName: creator ? creator.name || creator.email.split('@')[0] : null,
       isCreator,
+      // The creator or a group admin can edit or cancel the event
+      canManage: isCreator || membership?.role === 'Admin',
       myResponse: isCreator ? 'yes' : (invite?.response ?? null),
       invites: invites.map((i) => ({
         id: i.invite_id,
@@ -323,6 +329,88 @@ export class EventsService {
         isYou: i.user_id === currentUserId,
       })),
     };
+  }
+
+  // Forecast for the confirmed time at the event's location (external API).
+  static async getWeather(eventId: number, userId: number) {
+    const { event } = await this.loadEventForUser(eventId, userId);
+    if (event.status === 'Cancelled') {
+      return { available: false, reason: 'This event was cancelled.' };
+    }
+    return forecastFor(event.location, event.confirmed_start_time);
+  }
+
+  // Edit an event's name, length, people needed or location. Only the
+  // creator or a group admin can do this, and not after it is cancelled.
+  static async updateEvent(
+    eventId: number,
+    userId: number,
+    data: {
+      name?: string;
+      minDurationMinutes?: number;
+      minAttendees?: number;
+      location?: string;
+    },
+  ) {
+    const ctx = await this.loadEventForUser(eventId, userId);
+    if (!ctx.isCreator && ctx.membership?.role !== 'Admin') {
+      throw new AppError(
+        'Only the event creator or a group admin can edit this event',
+        403,
+      );
+    }
+    this.assertOpen(ctx.event);
+
+    if (data.minAttendees !== undefined) {
+      const invites = await db
+        .selectFrom('event_invites')
+        .select('invite_id')
+        .where('event_id', '=', eventId)
+        .execute();
+      if (data.minAttendees > invites.length + 1) {
+        throw new AppError(
+          'Minimum attendees cannot be more than the people invited plus the creator',
+          400,
+          [
+            {
+              field: 'minAttendees',
+              message: `At most ${invites.length + 1} with the current invites`,
+            },
+          ],
+          'VALIDATION_ERROR',
+        );
+      }
+    }
+
+    await db.transaction().execute(async (trx) => {
+      await trx
+        .updateTable('events')
+        .set({
+          ...(data.name !== undefined ? { name: data.name.trim() } : {}),
+          ...(data.minDurationMinutes !== undefined
+            ? { min_duration_minutes: data.minDurationMinutes }
+            : {}),
+          ...(data.minAttendees !== undefined
+            ? { min_attendees: data.minAttendees }
+            : {}),
+          ...(data.location !== undefined
+            ? { location: data.location.trim() || null }
+            : {}),
+          updated_at: new Date(),
+        })
+        .where('event_id', '=', eventId)
+        .execute();
+
+      // A new length or head count can confirm or unconfirm the event.
+      if (
+        data.minDurationMinutes !== undefined ||
+        data.minAttendees !== undefined
+      ) {
+        await EventsService.recomputeConfirmation(eventId, trx);
+      }
+    });
+
+    return this.getEventById(eventId, userId);
   }
 
   static async respondToInvite(

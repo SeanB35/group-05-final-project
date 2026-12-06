@@ -8,6 +8,12 @@ export const updateProfileSchema = z.object({
   }),
 });
 
+export const deleteAccountSchema = z.object({
+  body: z.object({
+    password: z.string().min(1, 'Enter your password to confirm'),
+  }),
+});
+
 export const updatePreferencesSchema = z.object({
   body: z.object({
     prefInvites: z.boolean().optional(),

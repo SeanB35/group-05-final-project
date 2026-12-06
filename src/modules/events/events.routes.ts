@@ -8,6 +8,7 @@ import {
   eventIdParamSchema,
   respondInviteSchema,
   submitAvailabilitySchema,
+  updateEventSchema,
 } from './events.validation.js';
 
 const router = Router();
@@ -33,6 +34,18 @@ router.get(
   authenticate,
   validate(eventIdParamSchema),
   EventsController.getById,
+);
+router.put(
+  '/events/:id',
+  authenticate,
+  validate(updateEventSchema),
+  EventsController.update,
+);
+router.get(
+  '/events/:id/weather',
+  authenticate,
+  validate(eventIdParamSchema),
+  EventsController.weather,
 );
 router.delete(
   '/events/:id',

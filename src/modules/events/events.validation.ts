@@ -22,19 +22,26 @@ const isoDate = z
     'Date is not a valid calendar date',
   );
 
+const eventName = z.string().trim().min(1, 'Event name is required').max(200);
+const minDuration = z.coerce
+  .number()
+  .int('Minimum duration must be a whole number of minutes')
+  .min(15, 'Minimum duration must be at least 15 minutes')
+  .max(1440, 'Minimum duration cannot exceed 24 hours');
+const minPeople = z.coerce
+  .number()
+  .int('Minimum attendees must be a whole number')
+  .min(1, 'Minimum attendees must be at least 1')
+  .max(50, 'Minimum attendees cannot exceed 50');
+// A city or place name, like "Charlotte" or "Charlotte, NC". Empty clears it.
+const location = z.string().trim().max(120, 'Location is too long');
+
 export const createEventSchema = z.object({
   body: z.object({
-    name: z.string().trim().min(1, 'Event name is required').max(200),
-    minDurationMinutes: z.coerce
-      .number()
-      .int('Minimum duration must be a whole number of minutes')
-      .min(15, 'Minimum duration must be at least 15 minutes')
-      .max(1440, 'Minimum duration cannot exceed 24 hours'),
-    minAttendees: z.coerce
-      .number()
-      .int('Minimum attendees must be a whole number')
-      .min(1, 'Minimum attendees must be at least 1')
-      .max(50, 'Minimum attendees cannot exceed 50'),
+    name: eventName,
+    minDurationMinutes: minDuration,
+    minAttendees: minPeople,
+    location: location.optional(),
     inviteEmails: z
       .array(z.string().trim().email('Invalid email address').max(255))
       .max(100, 'At most 100 invitations at a time')
@@ -42,6 +49,18 @@ export const createEventSchema = z.object({
       .default([]),
   }),
   params: z.object({ groupId: z.coerce.number().int().positive() }),
+});
+
+export const updateEventSchema = z.object({
+  body: z
+    .object({
+      name: eventName.optional(),
+      minDurationMinutes: minDuration.optional(),
+      minAttendees: minPeople.optional(),
+      location: location.optional(),
+    })
+    .refine((b) => Object.keys(b).length > 0, 'Nothing to update'),
+  params: idParam,
 });
 
 export const eventIdParamSchema = z.object({ params: idParam });

@@ -6,6 +6,7 @@ import {
   createUsersTable,
 } from '../src/db/migrations/002_huddle_schema.js';
 import { createWeeklyAvailabilityTable } from '../src/db/migrations/003_weekly_availability.js';
+import { addEventLocation } from '../src/db/migrations/004_event_location.js';
 import { setDb } from '../src/db/database.js';
 
 export async function setupTestDb(): Promise<Kysely<Database>> {
@@ -35,6 +36,7 @@ export async function setupTestDb(): Promise<Kysely<Database>> {
   await createUsersTable(testDb as never);
   await createHuddleTables(testDb as never);
   await createWeeklyAvailabilityTable(testDb as never);
+  await addEventLocation(testDb as never);
   setDb(testDb);
   return testDb;
 }

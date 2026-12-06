@@ -32,6 +32,19 @@ export class AccountController {
     }
   }
 
+  static async deleteAccount(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ) {
+    try {
+      await AccountService.deleteAccount(req.user!.user_id, req.body.password);
+      return res.status(204).send();
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async getPreferences(
     req: AuthenticatedRequest,
     res: Response,
