@@ -1030,6 +1030,7 @@ components:
         - type: object
           properties:
             groupName: { type: string }
+            creatorName: { type: string, nullable: true }
             isCreator: { type: boolean }
             myResponse:
               type: string

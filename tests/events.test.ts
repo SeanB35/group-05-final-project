@@ -214,6 +214,7 @@ describe('GET /api/groups/:groupId/events and /api/events/:id', () => {
         .set(bearer(user));
       expect(res.status).toBe(200);
       expect(res.body.groupName).toBe('Study Crew');
+      expect(res.body.creatorName).toBe('Ava');
     }
 
     const asPriya = await request(app)

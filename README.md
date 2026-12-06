@@ -16,6 +16,7 @@ This repository holds both the API and the frontend. The pages in `src/client` a
 | Sign up     | `register.html`                               | Make an account                                                       |
 | Home        | `index.html`                                  | Your groups, invites waiting on you, notifications, today's free time |
 | Groups      | `group.html?id=<id>`                          | A group's events and members. Create events, answer Going / Can't go  |
+| Event       | `event.html?id=<id>`                          | Pick the hours you're free for one event. Open to anyone invited      |
 | My Schedule | `schedule.html`                               | Your usual weekly free hours, used to plan events                     |
 | Shared      | `theme.css`, `auth.js`, `ui.js`, `img/`       | Styles, login/session handling, small helpers, otter artwork          |
 

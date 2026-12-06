@@ -301,11 +301,18 @@ export class EventsService {
       .where('event_invites.event_id', '=', eventId)
       .execute();
 
+    const creator = await db
+      .selectFrom('users')
+      .select(['name', 'email'])
+      .where('user_id', '=', event.created_by)
+      .executeTakeFirst();
+
     const [summary] = await summarizeEvents(db, [event], currentUserId);
 
     return {
       ...summary,
       groupName: group?.name,
+      creatorName: creator ? creator.name || creator.email.split('@')[0] : null,
       isCreator,
       myResponse: isCreator ? 'yes' : (invite?.response ?? null),
       invites: invites.map((i) => ({

@@ -148,7 +148,7 @@
             eventInvites.forEach((inv) => {
                 panel.append(el('div', { class: 'invite-row' },
                     el('span', {}, el('strong', {}, inv.name), ' (', inv.group, '). ', inv.rule),
-                    el('a', { href: 'group.html?id=' + encodeURIComponent(inv.groupId), class: 'btn' }, 'Reply')));
+                    el('a', { href: 'event.html?id=' + encodeURIComponent(inv.id), class: 'btn' }, 'Reply')));
             });
         }
 
@@ -231,8 +231,11 @@
                         el('small', { class: 'small' }, n.when),
                     ];
                     const cls = 'notif-item' + (n.isRead ? '' : ' unread');
-                    list.append(n.groupId
-                        ? el('a', { href: 'group.html?id=' + encodeURIComponent(n.groupId), class: cls }, children)
+                    let href = null;
+                    if (n.eventId) href = 'event.html?id=' + encodeURIComponent(n.eventId);
+                    else if (n.groupId) href = 'group.html?id=' + encodeURIComponent(n.groupId);
+                    list.append(href
+                        ? el('a', { href, class: cls }, children)
                         : el('div', { class: cls }, children));
                 });
             } catch (err) {

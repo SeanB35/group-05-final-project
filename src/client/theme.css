@@ -286,7 +286,7 @@ input:focus-visible, .btn:focus-visible, a:focus-visible, [role="button"]:focus-
 .key { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.15); display: inline-block; }
 
 .week-wrap { overflow-x: auto; }
-.week { display: grid; grid-template-columns: 110px repeat(8, minmax(64px, 1fr)); min-width: 680px; border: 2px solid var(--sea-dark); border-radius: 8px; overflow: hidden; background: #fff; }
+.week { display: grid; grid-template-columns: 105px repeat(8, minmax(56px, 1fr)); min-width: 560px; border: 2px solid var(--sea-dark); border-radius: 8px; overflow: hidden; background: #fff; }
 .week .head { background: var(--sea); padding: 10px 4px; text-align: center; font-size: 12px; font-weight: bold; border-right: 1px solid var(--sea-dark); }
 .week .day { background: #f6faf9; padding: 0 12px; display: flex; align-items: center; font-weight: bold; font-size: 14px; border-top: 1px solid var(--line); border-right: 1px solid var(--line); }
 .week .slot { height: 46px; border-top: 1px solid var(--line); border-right: 1px solid var(--line); cursor: pointer; background: #fff; }

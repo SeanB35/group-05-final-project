@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +10,7 @@
     <script src="auth.js" data-require-login></script>
     <script src="ui.js"></script>
 </head>
+
 <body>
 
     <header class="topbar">
@@ -24,7 +26,9 @@
         <div class="alert" id="page-error" role="alert"></div>
 
         <div id="chooser" style="display:none; flex-direction:column; gap:12px;">
-            <div class="title-band"><h1>Pick a group</h1></div>
+            <div class="title-band">
+                <h1>Pick a group</h1>
+            </div>
             <div id="chooser-list" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
 
@@ -162,7 +166,7 @@
         function eventCard(ev) {
             const info = [
                 el('div', {},
-                    el('strong', { style: 'font-size:16px;' }, ev.name),
+                    el('a', { href: 'event.html?id=' + encodeURIComponent(ev.id), style: 'font-size:16px; font-weight:bold;' }, ev.name),
                     el('span', {
                         class: 'pill',
                         style: 'background:' + UI.safeColor(ev.pillBg, '#e0d7f1') + ';color:' + UI.safeColor(ev.pillFg, '#3a2c28'),
@@ -189,6 +193,9 @@
                 going.addEventListener('click', () => respond(ev.id, 'yes', buttons));
                 nogo.addEventListener('click', () => respond(ev.id, 'no', buttons));
                 buttons.push(going, nogo);
+            }
+            if (isInvitee || ev.isCreator) {
+                buttons.push(el('a', { href: 'event.html?id=' + encodeURIComponent(ev.id), class: 'btn' }, 'Pick my times'));
             }
             if (ev.isCreator || (group && group.role === 'Admin')) {
                 const cancel = el('button', { class: 'btn btn-light' }, 'Cancel event');
@@ -313,4 +320,5 @@
         if (groupId) loadGroup(); else showChooser();
     </script>
 </body>
+
 </html>
