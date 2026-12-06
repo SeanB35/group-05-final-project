@@ -39,7 +39,7 @@ export async function seed() {
     );
   }
 
-  console.log('Seeding sample data that matches the Huddle design...');
+  console.log('Seeding sample data that matches the OtterSync design...');
 
   for (const table of [
     'email_outbox',

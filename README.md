@@ -1,12 +1,25 @@
-# Group 5 Project
+# OtterSync
 
-# See Otters
+Group 5 final project. A group scheduling app with an otter theme. Members of a group propose events, add the times they're free, and the server finds the times that work for everyone.
 
-A group scheduling app. Members of a group propose events, add the times they're free, and the server finds the times that work for everyone.
+![OtterSync home page](docs/screenshot-home.png)
 
 Stack: Node.js, TypeScript, Express, Kysely, Postgres.
 
-This repository holds the backend API. The static pages in `src/client` are served by the same server at http://localhost:3000.
+This repository holds both the API and the frontend. The pages in `src/client` are served by the same server at http://localhost:3000.
+
+## Pages
+
+| Page        | File                                          | What it does                                                          |
+| ----------- | --------------------------------------------- | --------------------------------------------------------------------- |
+| Log in      | `login.html`                                  | Sign in. Logged-out visitors are sent here from every other page      |
+| Sign up     | `register.html`                               | Make an account                                                       |
+| Home        | `index.html`                                  | Your groups, invites waiting on you, notifications, today's free time |
+| Groups      | `group.html?id=<id>`                          | A group's events and members. Create events, answer Going / Can't go  |
+| My Schedule | `schedule.html`                               | Your usual weekly free hours, used to plan events                     |
+| Shared      | `theme.css`, `auth.js`, `ui.js`, `img/`       | Styles, login/session handling, small helpers, otter artwork          |
+
+The otter drawings in `images/` are the originals from the team. The copies in `src/client/img/` are cropped and compressed for the web.
 
 - Node.js 22, TypeScript (strict), Express 4
 - PostgreSQL 17 in Docker
@@ -36,7 +49,7 @@ npm run seed
 curl http://localhost:3000/health
 ```
 
-The API listens on `http://localhost:3000`. Sign in to the sample data with `you@example.com` and `password123`.
+Open `http://localhost:3000` in your browser. Sign in to the sample data with `you@example.com` and `password123`.
 
 Stop with `docker compose down`. Add `-v` to also delete the database volume.
 
@@ -215,36 +228,18 @@ curl -s -X POST $API/group-invites/1/accept -H "Authorization: Bearer $OTHER_TOK
 - Email is queued, not sent.
 - There is no password reset flow, because the design has no screen for it.
 - The compose file now requires `POSTGRES_PASSWORD` in `.env` (see `.env.example`). Postgres only reads its credentials when the volume is first created, so an existing volume keeps its old password.
-The schema is documented in `docs/erd.pdf`.
+- The "Whole group" view on My Schedule is not built yet.
 
-## Frontend Setup
+### Running without Docker (local PostgreSQL)
 
-### 1. Clone, Install, and Configure
-```bash
-git clone <your-github-repo-url>
-cd group-05-final-project
-npm install
-cp .env.example .env
-```
-
-### 2. Set Up PostgreSQL
-**Option A — Local PostgreSQL:**
 ```bash
 sudo service postgresql start
 sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'postgres';"
 sudo -u postgres psql -c "CREATE DATABASE issue_tracker;"
-```
-**Option B — Docker:**
-```bash
-docker compose up -d
-```
-
-### 3. Run the App
-```bash
+npm install
+npm run migrate:up
+npm run seed      # optional sample data
 npm run dev
 ```
 
-Once `Server is listening on port 3000` appears, open your browser to:
-- **Home:** `http://localhost:3000`
-- **Group:** `http://localhost:3000/group.html`
-- **Schedule:** `http://localhost:3000/schedule.html`
+Set `DATABASE_URL` in `.env` to match, then open `http://localhost:3000` once `Server listening on port 3000` appears.

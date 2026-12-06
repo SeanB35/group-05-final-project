@@ -3,105 +3,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Group Workspace Profile</title>
-    <style>
-        body { margin: 0; font-family: sans-serif; background-color: #f0fdfa; }
-        nav { display: flex; gap: 16px; padding: 16px; background-color: #1e293b; }
-        nav a { color: #fff; text-decoration: none; font-size: 16px; }
-        nav a.active { font-weight: bold; text-decoration: underline; }
-        .container { max-width: 1000px; margin: 20px auto; padding: 20px; background: white; border-radius: 8px; border: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 24px; }
-        .header-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .btn-success { background: #10b981; color: white; padding: 10px 16px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        .btn-success:disabled { opacity: 0.6; cursor: not-allowed; }
-        .alert-banner { background: #fee2e2; padding: 14px; border-radius: 6px; border-left: 4px solid #ef4444; }
-        .event-card { border: 1px solid #e2e8f0; padding: 16px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: #f8fafc; }
-        .event-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-        .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; margin-left: 8px; }
-        .rsvp-line { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
-        .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
-        .btn-go { background: #22c55e; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        .btn-nogo { background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        .btn-plain { background: #e2e8f0; color: #1e293b; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        .btn-go:disabled, .btn-nogo:disabled, .btn-plain:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn-go.chosen, .btn-nogo.chosen { outline: 3px solid #1e293b; outline-offset: 1px; }
-        .roster-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
-        .roster-item { display: flex; justify-content: space-between; gap: 12px; padding: 12px; border-bottom: 1px solid #f1f5f9; background: #fff; }
-        .empty { padding: 16px; border-radius: 6px; border: 1px dashed #94a3b8; color: #475569; }
-        .error-banner { background: #fee2e2; padding: 12px; border-radius: 6px; border-left: 4px solid #ef4444; font-size: 14px; display: none; }
-        .error-text { color: #b91c1c; font-size: 14px; margin: 0; }
-        .group-pick { display: block; padding: 14px; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #0284c7; font-weight: bold; background: #f8fafc; }
-        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100; }
-        .modal-content { background: white; padding: 24px; border-radius: 8px; width: 400px; max-width: 90vw; max-height: 85vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; }
-        .modal-content label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
-        .modal-content input { padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
-    </style>
+    <title>Groups - OtterSync</title>
+    <link rel="icon" type="image/png" href="img/favicon.png">
+    <link rel="stylesheet" href="theme.css">
     <script src="auth.js" data-require-login></script>
     <script src="ui.js"></script>
 </head>
 <body>
 
-    <nav>
-        <a href="index.html">Home</a>
-        <a href="group.html" class="active">Group Workspace</a>
-        <a href="schedule.html">Timeline Scheduler</a>
-    </nav>
+    <header class="topbar">
+        <a class="brand" href="index.html"><img src="img/logo.png" alt="">OtterSync</a>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="group.html" class="active">Groups</a>
+            <a href="schedule.html">My Schedule</a>
+        </nav>
+    </header>
 
-    <div class="container">
-        <div class="error-banner" id="page-error" role="alert"></div>
+    <main class="page">
+        <div class="alert" id="page-error" role="alert"></div>
 
         <div id="chooser" style="display:none; flex-direction:column; gap:12px;">
-            <h1 style="margin:0; color:#1e293b;">Choose a group</h1>
+            <div class="title-band"><h1>Pick a group</h1></div>
             <div id="chooser-list" style="display:flex; flex-direction:column; gap:10px;"></div>
         </div>
 
         <div id="fatal" style="display:none;" class="empty"></div>
 
-        <div id="workspace" style="display:none; flex-direction:column; gap:24px;">
-            <div class="header-row">
+        <div id="workspace" style="display:none; flex-direction:column; gap:20px;">
+            <div class="title-band">
                 <div>
-                    <h1 id="group-title" style="margin:0; color:#1e293b;">Loading...</h1>
-                    <p id="group-desc" style="margin:6px 0 0 0; color:#64748b;"></p>
+                    <h1 id="group-title">Loading...</h1>
+                    <p id="group-desc"></p>
                 </div>
-                <button class="btn-success" onclick="toggleEventModal(true)">📅 Create Event</button>
+                <button class="btn" onclick="toggleEventModal(true)">+ New event</button>
             </div>
 
-            <div class="alert-banner" id="soonest-banner" style="display:none;"></div>
+            <div class="notice" id="soonest-banner" style="display:none;"></div>
 
-            <div>
-                <h3 style="margin-top:0">Active Group Events</h3>
-                <div id="events-list" style="display:flex; flex-direction:column; gap:12px;">
-                    <div class="empty">Loading events...</div>
-                </div>
-            </div>
+            <div class="two-col">
+                <section class="box">
+                    <h2>Events</h2>
+                    <div id="events-list" style="display:flex; flex-direction:column; gap:12px;">
+                        <div class="empty">Loading events...</div>
+                    </div>
+                </section>
 
-            <div>
-                <h3>Group Members</h3>
-                <ul class="roster-list" id="roster-list"></ul>
+                <section class="box-sea">
+                    <h2>Members</h2>
+                    <ul class="member-list" id="roster-list"></ul>
+                </section>
             </div>
         </div>
 
-        <a href="index.html" style="color: #0284c7; font-weight: bold; text-decoration: none;">← Back to Main Dashboard</a>
-    </div>
+        <a href="index.html">Back to home</a>
+    </main>
 
     <div id="event-modal" class="modal">
         <div class="modal-content">
-            <h3 style="margin:0">Create Event</h3>
-            <label>Event name
-                <input type="text" id="event-name" maxlength="200" />
+            <h2 style="margin:0">New event</h2>
+            <label class="field">Event name
+                <input type="text" id="event-name" maxlength="200">
             </label>
-            <label>Minimum length (minutes)
-                <input type="number" id="event-duration" min="15" max="1440" step="15" value="60" />
+            <label class="field">How long? <small>Minutes, at least 15</small>
+                <input type="number" id="event-duration" min="15" max="1440" step="15" value="60">
             </label>
-            <label>Minimum people needed (including you)
-                <input type="number" id="event-people" min="1" max="50" value="2" />
+            <label class="field">How many people need to come? <small>Counting you</small>
+                <input type="number" id="event-people" min="1" max="50" value="2">
             </label>
-            <label>Invite by email (comma separated)
-                <input type="text" id="event-emails" />
+            <label class="field">Invite people <small>Emails, separated by commas</small>
+                <input type="text" id="event-emails">
             </label>
             <p class="error-text" id="event-error" role="alert"></p>
-            <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                <button onclick="toggleEventModal(false)" class="btn-plain">Cancel</button>
-                <button onclick="createEvent()" id="event-btn" class="btn-success">Create Event</button>
+            <div class="modal-buttons">
+                <button class="btn btn-light" onclick="toggleEventModal(false)">Cancel</button>
+                <button class="btn" onclick="createEvent()" id="event-btn">Create event</button>
             </div>
         </div>
     </div>
@@ -135,7 +111,7 @@
                     return;
                 }
                 if (!groups.length) {
-                    showFatal("You're not in any groups yet. Create one from the Home page.");
+                    showFatal("You're not in any groups yet. Make one from the Home page.");
                     return;
                 }
                 const list = byId('chooser-list');
@@ -154,18 +130,18 @@
             list.replaceChildren();
             members.forEach((m) => {
                 const you = m.name === 'You';
-                list.append(el('li', { class: 'roster-item' },
-                    el('span', {}, '👤 ' + (m.displayName || m.email) + (you ? ' (You)' : ''),
-                        el('br'), el('small', { style: 'color:#64748b' }, m.email)),
-                    el('span', { style: 'font-weight:bold; color:#475569;' }, m.role)));
+                list.append(el('li', {},
+                    el('span', {}, (m.displayName || m.email) + (you ? ' (you)' : ''),
+                        el('br'), el('small', { class: 'small' }, m.email)),
+                    el('span', { class: 'role' }, m.role)));
             });
         }
 
         // ---------- events ----------
         function rsvpLabel(response) {
-            if (response === 'yes') return { text: 'Going', color: '#22c55e' };
-            if (response === 'no') return { text: "Can't Go", color: '#ef4444' };
-            return { text: 'Pending RSVP', color: '#eab308' };
+            if (response === 'yes') return { text: 'Going', cls: 'rsvp-yes' };
+            if (response === 'no') return { text: "Can't go", cls: 'rsvp-no' };
+            return { text: 'No answer yet', cls: 'rsvp-wait' };
         }
 
         function renderSoonest(events) {
@@ -178,8 +154,8 @@
                 banner.style.display = 'none';
                 return;
             }
-            banner.replaceChildren(el('strong', {}, '🔥 Current (Soonest) Event: '),
-                upcoming[0].name + ' (' + UI.formatUtc(upcoming[0].confirmedStartTime) + ')');
+            banner.replaceChildren(el('strong', {}, 'Up next: '),
+                upcoming[0].name + ' on ' + UI.formatUtc(upcoming[0].confirmedStartTime));
             banner.style.display = 'block';
         }
 
@@ -189,40 +165,40 @@
                     el('strong', { style: 'font-size:16px;' }, ev.name),
                     el('span', {
                         class: 'pill',
-                        style: 'background:' + UI.safeColor(ev.pillBg, '#e2e8f0') + ';color:' + UI.safeColor(ev.pillFg, '#1e293b'),
+                        style: 'background:' + UI.safeColor(ev.pillBg, '#e0d7f1') + ';color:' + UI.safeColor(ev.pillFg, '#3a2c28'),
                     }, ev.status)),
-                el('small', { style: 'color:#64748b' }, [ev.duration, ev.people, ev.progress].filter(Boolean).join(', ')),
+                el('small', { class: 'small' }, [ev.duration, ev.people, ev.progress].filter(Boolean).join(', ')),
             ];
             if (ev.confirmedStartTime) {
-                info.push(el('small', { style: 'color:#1e293b; font-weight:bold;' },
-                    'Confirmed: ' + UI.formatUtc(ev.confirmedStartTime) + ' to ' + UI.formatUtc(ev.confirmedEndTime)));
+                info.push(el('small', { style: 'font-weight:bold;' },
+                    'Set for ' + UI.formatUtc(ev.confirmedStartTime) + ' to ' + UI.formatUtc(ev.confirmedEndTime)));
             }
             if (Array.isArray(ev.invites) && ev.invites.length) {
                 info.push(el('div', { class: 'rsvp-line' }, ev.invites.map((inv) => {
                     const r = rsvpLabel(inv.response);
                     return el('span', {}, (inv.isYou ? 'You' : (inv.name || inv.email)) + ': ',
-                        el('strong', { style: 'color:' + r.color }, r.text));
+                        el('strong', { class: r.cls }, r.text));
                 })));
             }
 
             const buttons = [];
             const isInvitee = ['pending', 'yes', 'no'].includes(ev.myResponse);
             if (isInvitee) {
-                const going = el('button', { class: 'btn-go' + (ev.myResponse === 'yes' ? ' chosen' : ''), 'aria-pressed': String(ev.myResponse === 'yes') }, 'Going');
-                const nogo = el('button', { class: 'btn-nogo' + (ev.myResponse === 'no' ? ' chosen' : ''), 'aria-pressed': String(ev.myResponse === 'no') }, "Can't Go");
+                const going = el('button', { class: 'btn btn-yes' + (ev.myResponse === 'yes' ? ' chosen' : ''), 'aria-pressed': String(ev.myResponse === 'yes') }, 'Going');
+                const nogo = el('button', { class: 'btn btn-no' + (ev.myResponse === 'no' ? ' chosen' : ''), 'aria-pressed': String(ev.myResponse === 'no') }, "Can't go");
                 going.addEventListener('click', () => respond(ev.id, 'yes', buttons));
                 nogo.addEventListener('click', () => respond(ev.id, 'no', buttons));
                 buttons.push(going, nogo);
             }
             if (ev.isCreator || (group && group.role === 'Admin')) {
-                const cancel = el('button', { class: 'btn-plain' }, 'Cancel event');
+                const cancel = el('button', { class: 'btn btn-light' }, 'Cancel event');
                 cancel.addEventListener('click', () => cancelEvent(ev, buttons));
                 buttons.push(cancel);
             }
 
             return el('div', { class: 'event-card' },
                 el('div', { class: 'event-info' }, info),
-                el('div', { class: 'btn-group' }, buttons));
+                el('div', { class: 'row' }, buttons));
         }
 
         async function renderEvents(events) {
@@ -236,7 +212,7 @@
             renderSoonest(details);
             box.replaceChildren();
             if (!details.length) {
-                box.append(el('div', { class: 'empty' }, 'No events yet. Create one to start finding a time that works.'));
+                box.append(el('div', { class: 'empty' }, 'No events yet. Make one and OtterSync will find a time.'));
                 return;
             }
             details.forEach((ev) => box.append(eventCard(ev)));
@@ -270,8 +246,15 @@
         // ---------- create event (POST /api/groups/{id}/events) ----------
         function toggleEventModal(show) {
             byId('event-modal').style.display = show ? 'flex' : 'none';
-            if (show) byId('event-error').textContent = '';
+            if (show) {
+                byId('event-error').textContent = '';
+                byId('event-name').focus();
+            }
         }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') toggleEventModal(false);
+        });
 
         async function createEvent() {
             const errorBox = byId('event-error');
@@ -279,12 +262,12 @@
             const name = byId('event-name').value.trim();
             const minDurationMinutes = Number(byId('event-duration').value);
             const minAttendees = Number(byId('event-people').value);
-            if (!name) { errorBox.textContent = 'Enter an event name.'; return; }
+            if (!name) { errorBox.textContent = 'Give the event a name.'; return; }
             if (!Number.isInteger(minDurationMinutes) || minDurationMinutes < 15 || minDurationMinutes > 1440) {
-                errorBox.textContent = 'Minimum length must be between 15 and 1440 minutes.'; return;
+                errorBox.textContent = 'Length has to be between 15 and 1440 minutes.'; return;
             }
             if (!Number.isInteger(minAttendees) || minAttendees < 1 || minAttendees > 50) {
-                errorBox.textContent = 'Minimum people must be between 1 and 50.'; return;
+                errorBox.textContent = 'Number of people has to be between 1 and 50.'; return;
             }
             const body = { name, minDurationMinutes, minAttendees };
             const emails = UI.splitEmails(byId('event-emails').value);
@@ -311,11 +294,11 @@
                 group = await UI.json('GET', '/groups/' + encodeURIComponent(groupId));
             } catch (err) {
                 showFatal(err.status === 403 || err.status === 404
-                    ? "You aren't a member of this group, or it doesn't exist."
+                    ? "You aren't in this group, or it doesn't exist."
                     : err.message);
                 return;
             }
-            document.title = group.name + ' - Group Workspace';
+            document.title = group.name + ' - OtterSync';
             byId('group-title').textContent = group.name;
             byId('group-desc').textContent = group.description || '';
             byId('workspace').style.display = 'flex';

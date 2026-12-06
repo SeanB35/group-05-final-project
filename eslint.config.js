@@ -13,6 +13,14 @@ export default tseslint.config(
     files: ['**/*.{js,mjs,cjs,ts,mts,cts}'],
     languageOptions: { globals: globals.node },
   },
+  // The pages in src/client run in the browser, not Node
+  {
+    files: ['src/client/**/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: { ...globals.browser, Auth: 'readonly', UI: 'readonly' },
+    },
+  },
   // Recommended configs
   js.configs.recommended,
   ...tseslint.configs.recommended,

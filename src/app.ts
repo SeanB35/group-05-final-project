@@ -34,7 +34,7 @@ app.get(['/health', '/api/health'], (_req, res) => {
 
 app.get('/', (_req, res) => {
   res.status(200).json({
-    name: 'Huddle Group Scheduler API',
+    name: 'OtterSync API',
     status: 'Server is running',
     version: '1.0.0',
   });

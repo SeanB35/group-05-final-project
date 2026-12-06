@@ -3,104 +3,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Group Time Management - Home</title>
-    <style>
-        body { margin: 0; font-family: sans-serif; background-color: #f0fdfa; padding-bottom: 40px; }
-        nav { display: flex; gap: 16px; padding: 16px; background-color: #1e293b; }
-        nav a { color: #fff; text-decoration: none; font-size: 16px; }
-        nav a.active { font-weight: bold; text-decoration: underline; }
-        .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 20px; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 16px; border-radius: 8px; border: 1px solid #cbd5e1; }
-        .btn-primary { padding: 10px 16px; background: #0284c7; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
-        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn-dark { padding: 10px 16px; background: #475569; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
-        .layout-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
-        @media (min-width: 768px) { .layout-grid { grid-template-columns: 2fr 1fr; } }
-        .panel-grey { background: #cbd5e1; padding: 20px; border-radius: 8px; display: flex; flex-direction: column; gap: 16px; }
-        .panel-white { background: white; padding: 20px; border-radius: 8px; border: 1px solid #cbd5e1; }
-        .group-card { background: white; padding: 16px; border-radius: 6px; border: 1px solid #94a3b8; cursor: pointer; text-decoration: none; color: inherit; display: block; }
-        .group-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-        .group-head h4 { margin: 0; color: #0284c7; }
-        .group-initial { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
-        .member-ticker { font-size: 14px; color: #64748b; font-style: italic; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-        .empty { background: white; padding: 16px; border-radius: 6px; border: 1px dashed #94a3b8; color: #475569; }
-        .invites-panel { display: none; flex-direction: column; gap: 10px; }
-        .invite-row { background: white; padding: 12px; border-radius: 6px; border: 1px solid #94a3b8; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; }
-        .btn-go { background: #22c55e; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        .btn-nogo { background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        .btn-go:disabled, .btn-nogo:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn-group { display: flex; gap: 8px; }
-        .alert-banner { background: #fee2e2; padding: 14px; border-radius: 6px; border-left: 4px solid #ef4444; display: none; }
-        .status-text { font-size: 12px; color: #64748b; min-height: 16px; margin: 8px 0 0 0; }
-        .error-text { color: #b91c1c; font-size: 14px; margin: 0; }
-        .matrix-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 16px; }
-        .time-slot { padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; text-align: center; cursor: pointer; user-select: none; font-weight: 500; background: #f8fafc; transition: all 0.15s; }
-        .time-slot.selected { background: #22c55e; border-color: #16a34a; color: white; }
-        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100; }
-        .modal-content { background: white; padding: 24px; border-radius: 8px; width: 400px; max-width: 90vw; max-height: 85vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; }
-        .modal-content input { padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
-        .notif-item { display: block; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0; text-decoration: none; color: inherit; font-size: 14px; }
-        .notif-item.unread { background: #f0f9ff; border-color: #7dd3fc; }
-    </style>
+    <title>Home - OtterSync</title>
+    <link rel="icon" type="image/png" href="img/favicon.png">
+    <link rel="stylesheet" href="theme.css">
     <script src="auth.js" data-require-login></script>
     <script src="ui.js"></script>
 </head>
 <body>
 
-    <nav>
-        <a href="index.html" class="active">Home</a>
-        <a href="group.html">Group Workspace</a>
-        <a href="schedule.html">Timeline Scheduler</a>
-    </nav>
+    <header class="topbar">
+        <a class="brand" href="index.html"><img src="img/logo.png" alt="">OtterSync</a>
+        <nav>
+            <a href="index.html" class="active">Home</a>
+            <a href="group.html">Groups</a>
+            <a href="schedule.html">My Schedule</a>
+        </nav>
+    </header>
 
-    <div class="container">
-        <div class="alert-banner" id="page-error" role="alert"></div>
-
-        <div class="top-bar">
-            <button class="btn-primary" onclick="toggleModal(true)">➕ Create Group</button>
-            <button class="btn-dark" id="notif-btn" onclick="openNotifications()">🔔 Notifications (0)</button>
+    <main class="page">
+        <div class="banner">
+            <div class="banner-text">
+                <h1>OtterSync</h1>
+                <p>Find a time that works for the whole raft.</p>
+            </div>
         </div>
 
-        <div class="layout-grid">
-            <div class="panel-grey">
-                <div class="invites-panel" id="invites-panel"></div>
-                <h3 style="margin:0">Your Active Groups Workspace</h3>
-                <div id="groups-list" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="alert" id="page-error" role="alert"></div>
+
+        <div class="spread">
+            <button class="btn" onclick="toggleModal(true)">+ New group</button>
+            <button class="btn btn-light" id="notif-btn" onclick="openNotifications()">
+                Notifications<span class="badge" id="notif-count">0</span>
+            </button>
+        </div>
+
+        <div class="two-col">
+            <section class="box-sea">
+                <div id="invites-panel" style="display:none; flex-direction:column; gap:10px; margin-bottom:20px;"></div>
+                <h2>Your groups</h2>
+                <div id="groups-list" class="group-grid">
                     <div class="empty">Loading your groups...</div>
                 </div>
-            </div>
+            </section>
 
-            <div class="panel-white">
-                <h3 style="margin:0 0 4px 0">Your Target Schedule Matrix</h3>
-                <p style="font-size:12px; color:#64748b; margin:0;" id="clock-node"></p>
-                <p style="font-size:12px; color:#64748b; margin:4px 0 0 0;" id="day-note"></p>
-
-                <div class="matrix-grid" id="schedule-matrix-target"></div>
+            <section class="box">
+                <h2>Free today?</h2>
+                <p class="small" id="day-note" style="margin:0;"></p>
+                <div class="hour-grid" id="schedule-matrix-target"></div>
                 <p class="status-text" id="schedule-status"></p>
-            </div>
+            </section>
         </div>
-    </div>
+    </main>
 
     <div id="group-modal" class="modal">
         <div class="modal-content">
-            <h3 style="margin:0">Create New Group</h3>
-            <input type="text" id="group-name" placeholder="Group Name" maxlength="150" />
-            <input type="text" id="group-emails" placeholder="Invite members by email (comma separated)" />
+            <h2 style="margin:0">New group</h2>
+            <label class="field">Group name
+                <input type="text" id="group-name" maxlength="150">
+            </label>
+            <label class="field">Invite people <small>Emails, separated by commas</small>
+                <input type="text" id="group-emails">
+            </label>
             <p class="error-text" id="group-error" role="alert"></p>
-            <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                <button onclick="toggleModal(false)" style="padding: 8px 14px; background: #e2e8f0; border: none; border-radius: 4px; cursor: pointer;">Cancel</button>
-                <button onclick="createGroup()" id="build-btn" class="btn-primary" style="padding: 8px 14px;">Build Group</button>
+            <div class="modal-buttons">
+                <button class="btn btn-light" onclick="toggleModal(false)">Cancel</button>
+                <button class="btn" onclick="createGroup()" id="build-btn">Create group</button>
             </div>
         </div>
     </div>
 
     <div id="notif-modal" class="modal">
         <div class="modal-content">
-            <h3 style="margin:0">Notifications</h3>
+            <h2 style="margin:0">Notifications</h2>
             <div id="notif-list" style="display:flex; flex-direction:column; gap:8px;"></div>
-            <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                <button onclick="markAllRead()" style="padding: 8px 14px; background: #e2e8f0; border: none; border-radius: 4px; cursor: pointer;">Mark all as read</button>
-                <button onclick="closeNotifications()" class="btn-primary" style="padding: 8px 14px;">Close</button>
+            <div class="modal-buttons">
+                <button class="btn btn-light" onclick="markAllRead()">Mark all as read</button>
+                <button class="btn" onclick="closeNotifications()">Close</button>
             </div>
         </div>
     </div>
@@ -119,7 +97,7 @@
         }
 
         function setNotificationCount(count) {
-            byId('notif-btn').textContent = '🔔 Notifications (' + count + ')';
+            byId('notif-count').textContent = count;
         }
 
         // ---------- groups and invitations (GET /api/home) ----------
@@ -128,21 +106,20 @@
             box.replaceChildren();
             if (!groups.length) {
                 box.append(el('div', { class: 'empty' },
-                    "You're not in any groups yet. Create a group, or accept an invitation to join one."));
+                    "You're not in any groups yet. Make one, or accept an invite."));
                 return;
             }
             groups.forEach((g) => {
-                const next = (g.next || '').replace(/^Next:\s*/, '') || 'None scheduled';
+                const next = (g.next || '').replace(/^Next:\s*/, '') || 'Nothing planned yet';
                 box.append(
-                    el('a', { href: 'group.html?id=' + encodeURIComponent(g.id), class: 'group-card' },
-                        el('div', { class: 'group-head' },
-                            el('span', {
-                                class: 'group-initial',
-                                style: 'background:' + UI.safeColor(g.bg, '#e2e8f0') + ';color:' + UI.safeColor(g.fg, '#1e293b'),
-                            }, g.initial),
-                            el('h4', {}, g.name)),
-                        el('p', { style: 'margin: 0 0 8px 0;' }, '⏳ ', el('strong', {}, 'Next Event:'), ' ' + next),
-                        el('div', { class: 'member-ticker' }, '👥 ' + (g.membersLabel || '')))
+                    el('a', {
+                        href: 'group.html?id=' + encodeURIComponent(g.id),
+                        class: 'group-tile',
+                        style: 'background:' + UI.safeColor(g.bg, '#e0d7f1'),
+                    },
+                        el('h3', { style: 'color:' + UI.safeColor(g.fg, '#3a2c28') }, g.name),
+                        el('p', {}, el('strong', {}, 'Next: '), next),
+                        el('p', { class: 'members' }, g.membersLabel || ''))
                 );
             });
         }
@@ -155,23 +132,23 @@
                 return;
             }
             panel.style.display = 'flex';
-            panel.append(el('h3', { style: 'margin:0' }, 'Waiting on you'));
+            panel.append(el('h2', { style: 'margin:0' }, 'Waiting on you'));
 
             groupInvites.forEach((inv) => {
-                const accept = el('button', { class: 'btn-go' }, 'Accept');
-                const decline = el('button', { class: 'btn-nogo' }, 'Decline');
+                const accept = el('button', { class: 'btn btn-yes' }, 'Join');
+                const decline = el('button', { class: 'btn btn-no' }, 'No thanks');
                 const buttons = [accept, decline];
                 accept.addEventListener('click', () => answerGroupInvite(inv.id, 'accept', buttons));
                 decline.addEventListener('click', () => answerGroupInvite(inv.id, 'decline', buttons));
                 panel.append(el('div', { class: 'invite-row' },
-                    el('span', {}, el('strong', {}, inv.invitedBy), ' invited you to join ', el('strong', {}, inv.groupName)),
-                    el('div', { class: 'btn-group' }, accept, decline)));
+                    el('span', {}, el('strong', {}, inv.invitedBy), ' invited you to ', el('strong', {}, inv.groupName)),
+                    el('div', { class: 'row' }, accept, decline)));
             });
 
             eventInvites.forEach((inv) => {
                 panel.append(el('div', { class: 'invite-row' },
                     el('span', {}, el('strong', {}, inv.name), ' (', inv.group, '). ', inv.rule),
-                    el('a', { href: 'group.html?id=' + encodeURIComponent(inv.groupId), class: 'btn-primary', style: 'text-decoration:none; font-size:14px;' }, 'Reply')));
+                    el('a', { href: 'group.html?id=' + encodeURIComponent(inv.groupId), class: 'btn' }, 'Reply')));
             });
         }
 
@@ -202,7 +179,10 @@
         // ---------- create group (POST /api/groups) ----------
         function toggleModal(show) {
             byId('group-modal').style.display = show ? 'flex' : 'none';
-            if (show) byId('group-error').textContent = '';
+            if (show) {
+                byId('group-error').textContent = '';
+                byId('group-name').focus();
+            }
         }
 
         async function createGroup() {
@@ -210,7 +190,7 @@
             errorBox.textContent = '';
             const name = byId('group-name').value.trim();
             if (!name) {
-                errorBox.textContent = 'Enter a group name.';
+                errorBox.textContent = 'Give your group a name.';
                 return;
             }
             const emails = UI.splitEmails(byId('group-emails').value);
@@ -241,14 +221,14 @@
                 setNotificationCount(data.unreadCount || 0);
                 list.replaceChildren();
                 if (!data.items.length) {
-                    list.append(el('p', { class: 'status-text' }, 'No notifications yet.'));
+                    list.append(el('p', { class: 'status-text' }, 'Nothing new.'));
                     return;
                 }
                 data.items.forEach((n) => {
                     const children = [
                         el('strong', {}, n.title),
                         el('div', {}, n.body),
-                        el('small', { style: 'color:#64748b' }, n.when),
+                        el('small', { class: 'small' }, n.when),
                     ];
                     const cls = 'notif-item' + (n.isRead ? '' : ' unread');
                     list.append(n.groupId
@@ -276,6 +256,14 @@
             }
         }
 
+        // close a pop-up with Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                toggleModal(false);
+                closeNotifications();
+            }
+        });
+
         // ---------- today's schedule (GET/PUT /api/schedule) ----------
         function setScheduleStatus(text) {
             byId('schedule-status').textContent = text;
@@ -285,16 +273,20 @@
             const container = byId('schedule-matrix-target');
             container.replaceChildren();
             const today = UI.DAYS_SUN_FIRST[new Date().getDay()];
-            byId('day-note').textContent = 'Showing ' + today + '. Edit the whole week on the Timeline Scheduler.';
+            byId('day-note').textContent = 'Tap the hours you are free this ' + today + '. Edit the whole week on My Schedule.';
             const selected = new Set(availability[today] || []);
 
             UI.HOURS.forEach((hour) => {
                 const slot = el('div', {
-                    class: 'time-slot' + (selected.has(hour) ? ' selected' : ''),
+                    class: 'hour' + (selected.has(hour) ? ' on' : ''),
                     role: 'button',
                     tabindex: '0',
+                    'aria-pressed': String(selected.has(hour)),
                 }, UI.hourLabel(hour));
                 slot.addEventListener('click', () => toggleHour(today, hour, slot));
+                slot.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleHour(today, hour, slot); }
+                });
                 container.append(slot);
             });
         }
@@ -303,7 +295,8 @@
             const set = new Set(availability[day] || []);
             if (set.has(hour)) set.delete(hour); else set.add(hour);
             availability[day] = [...set];
-            slot.classList.toggle('selected', set.has(hour));
+            slot.classList.toggle('on', set.has(hour));
+            slot.setAttribute('aria-pressed', String(set.has(hour)));
             queueSave();
         }
 
@@ -330,7 +323,6 @@
             }
         }
 
-        byId('clock-node').innerText = 'Current Time: ' + new Date().toLocaleString();
         loadHome();
         loadSchedule();
     </script>

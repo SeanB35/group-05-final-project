@@ -9,7 +9,7 @@
   const API = '/api';
   const LOGIN_PAGE = 'login.html';
   const LANDING_PAGE = 'index.html'; // where users go after logging in
-  const SESSION_KEY = 'huddleSession';
+  const SESSION_KEY = 'ottersyncSession';
 
   // ---------- session storage ----------
   function getSession() {
@@ -32,7 +32,7 @@
     return s ? s.user : null;
   }
 
-  const HOPS_KEY = 'huddleRedirectHops';
+  const HOPS_KEY = 'ottersyncRedirectHops';
 
   function currentPage() {
     return window.location.pathname.split('/').pop() || LANDING_PAGE;
@@ -44,7 +44,7 @@
     if (currentPage() === page) return;
 
     const now = Date.now();
-    let hops = [];
+    let hops;
     try {
       hops = JSON.parse(sessionStorage.getItem(HOPS_KEY)) || [];
     } catch {
@@ -214,26 +214,24 @@
 
   // ---------- page setup ----------
   function renderNavUser() {
-    const nav = document.querySelector('nav');
+    const bar = document.querySelector('.topbar');
     const user = getUser();
-    if (!nav || !user) return;
+    if (!bar || !user) return;
 
     const box = document.createElement('div');
-    box.style.cssText =
-      'margin-left:auto;display:flex;align-items:center;gap:12px;color:#fff;font-size:14px;';
+    box.className = 'user-box';
 
     const name = document.createElement('span');
     name.textContent = user.name || user.email;
 
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'btn btn-light';
     button.textContent = 'Log out';
-    button.style.cssText =
-      'background:#475569;color:#fff;border:none;border-radius:4px;padding:6px 12px;cursor:pointer;font-weight:bold;';
     button.addEventListener('click', logout);
 
     box.append(name, button);
-    nav.appendChild(box);
+    bar.appendChild(box);
   }
 
   const script = document.currentScript;
