@@ -126,7 +126,8 @@ Other rules:
 - Any member can create events and invite people. Only an Admin can edit or delete a group, remove other members or change roles. The last Admin cannot leave.
 - The minimum attendees cannot exceed the invited people plus the creator, because the event could never be confirmed.
 - Group invitations must be accepted. People without an account are emailed.
-- Availability times carry no time zone and are interpreted as UTC. Confirmed times come back as ISO 8601 UTC timestamps.
+- Availability times carry no time zone and are interpreted as UTC. Confirmed times come back as ISO 8601 UTC timestamps. The web pages show everything in the viewer's local time and convert to UTC when sending. A free stretch that crosses midnight UTC is sent as two slots, the first ending at `24:00` (stored as `23:59:59` and treated as midnight).
+- The weekly schedule on My Schedule is kept in the person's own local hours. It is only used by the browser to fill in event times.
 - Emails are queued in the `email_outbox` table. No mail is actually sent yet, so plug a delivery worker in there.
 - Notification switches on the Account page suppress the matching in-app notifications. "Also send email" queues a copy of each notification.
 

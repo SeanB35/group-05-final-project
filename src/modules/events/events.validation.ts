@@ -7,6 +7,13 @@ const timeOfDay = z
     /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/,
     'Time must be HH:MM or HH:MM:SS',
   );
+// An end time can also be 24:00 (midnight at the end of the day), so a
+// free stretch that crosses midnight UTC can be split into two days
+// with no gap between them.
+const endOfDay = z.string().regex(/^24:00(:00)?$/);
+const endTime = z.union([timeOfDay, endOfDay], {
+  error: 'Time must be HH:MM or HH:MM:SS',
+});
 const isoDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD')
@@ -49,7 +56,7 @@ export const submitAvailabilitySchema = z.object({
     slots: z
       .array(
         z
-          .object({ date: isoDate, startTime: timeOfDay, endTime: timeOfDay })
+          .object({ date: isoDate, startTime: timeOfDay, endTime })
           .refine((s) => s.endTime > s.startTime, {
             message: 'End time must be after start time',
             path: ['endTime'],

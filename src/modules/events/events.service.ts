@@ -4,15 +4,15 @@ import type { Database } from '../../db/types.js';
 import { AppError } from '../../middleware/error-handler.js';
 import {
   eventPill,
-  formatClock,
   formatDuration,
-  formatWeekday,
   normalizeEmails,
 } from '../../utils/format.js';
 import { queueEmail } from '../mailer/mailer.service.js';
 import { notifyUser } from '../notifications/notifications.dispatch.js';
 import {
+  endTimeForClient,
   findOverlapWindow,
+  normalizeEndTime,
   normalizeTime,
   toDateString,
   type AvailabilityBlock,
@@ -381,7 +381,7 @@ export class EventsService {
       const unique = new Map<string, (typeof slots)[number]>();
       for (const slot of slots) {
         unique.set(
-          `${slot.date}|${normalizeTime(slot.startTime)}|${normalizeTime(slot.endTime)}`,
+          `${slot.date}|${normalizeTime(slot.startTime)}|${normalizeEndTime(slot.endTime)}`,
           slot,
         );
       }
@@ -394,7 +394,7 @@ export class EventsService {
             user_id: userId,
             date: slot.date,
             start_time: normalizeTime(slot.startTime),
-            end_time: normalizeTime(slot.endTime),
+            end_time: normalizeEndTime(slot.endTime),
           })
           .execute();
       }
@@ -443,7 +443,7 @@ export class EventsService {
       slots: mine.map((m) => ({
         date: toDateString(m.date),
         startTime: normalizeTime(m.start_time),
-        endTime: normalizeTime(m.end_time),
+        endTime: endTimeForClient(m.end_time),
       })),
       overlap: window ? { start: window.start, end: window.end } : null,
       status: ctx.event.status,
@@ -555,8 +555,10 @@ export class EventsService {
         trx,
         event,
         'event_confirmed',
-        `${event.name} is confirmed for ${formatWeekday(window.start)}`,
-        `${group?.name ?? 'Group'}. Enough people overlap from ${formatClock(window.start)} to ${formatClock(window.end)}.`,
+        // No clock times here: this text is stored once, but people read it
+        // in different time zones. The event page shows the local time.
+        `${event.name} is confirmed`,
+        `${group?.name ?? 'Group'}. Enough people can make it. Open the event to see when.`,
         '✓',
       );
     } else if (window && event.status === 'Confirmed') {

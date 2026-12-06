@@ -60,19 +60,37 @@
     return String(h12).padStart(2, '0') + ':00 ' + suffix;
   }
 
-  // The API stores times as UTC, so show them as UTC to match what people entered.
-  function formatUtc(iso) {
+  // The API sends UTC timestamps. Show them in the viewer's own time zone.
+  function formatLocal(iso) {
     if (!iso) return '';
-    return (
-      new Date(iso).toLocaleString('en-US', {
-        timeZone: 'UTC',
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-      }) + ' UTC'
-    );
+    return new Date(iso).toLocaleString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+  }
+
+  // Just the clock time, for the end of a range on the same day: "4:00 PM"
+  function formatClockLocal(iso) {
+    if (!iso) return '';
+    return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  }
+
+  // "Mon, Dec 7, 3:00 PM to 4:00 PM" (or the full end date if it is another day)
+  function formatRange(startIso, endIso) {
+    if (!startIso) return '';
+    if (!endIso) return formatLocal(startIso);
+    const sameDay = new Date(startIso).toDateString() === new Date(endIso).toDateString();
+    return formatLocal(startIso) + ' to ' + (sameDay ? formatClockLocal(endIso) : formatLocal(endIso));
+  }
+
+  // Short name of the viewer's zone, like "EST", for labels
+  function zoneName() {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(new Date());
+    const zone = parts.find((p) => p.type === 'timeZoneName');
+    return zone ? zone.value : 'your time zone';
   }
 
   // Only allow plain hex colors from the server into inline styles.
@@ -117,7 +135,10 @@
     el,
     json,
     hourLabel,
-    formatUtc,
+    formatLocal,
+    formatClockLocal,
+    formatRange,
+    zoneName,
     safeColor,
     splitEmails,
     loadSchedule,

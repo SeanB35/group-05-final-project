@@ -110,7 +110,10 @@
                 return;
             }
             groups.forEach((g) => {
-                const next = (g.next || '').replace(/^Next:\s*/, '') || 'Nothing planned yet';
+                // Prefer the raw time so it shows in this person's time zone.
+                const next = g.nextStart
+                    ? UI.formatLocal(g.nextStart)
+                    : (g.next || '').replace(/^Next:\s*/, '') || 'Nothing planned yet';
                 box.append(
                     el('a', {
                         href: 'group.html?id=' + encodeURIComponent(g.id),

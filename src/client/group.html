@@ -159,7 +159,7 @@
                 return;
             }
             banner.replaceChildren(el('strong', {}, 'Up next: '),
-                upcoming[0].name + ' on ' + UI.formatUtc(upcoming[0].confirmedStartTime));
+                upcoming[0].name + ' on ' + UI.formatLocal(upcoming[0].confirmedStartTime));
             banner.style.display = 'block';
         }
 
@@ -175,7 +175,7 @@
             ];
             if (ev.confirmedStartTime) {
                 info.push(el('small', { style: 'font-weight:bold;' },
-                    'Set for ' + UI.formatUtc(ev.confirmedStartTime) + ' to ' + UI.formatUtc(ev.confirmedEndTime)));
+                    'Set for ' + UI.formatRange(ev.confirmedStartTime, ev.confirmedEndTime)));
             }
             if (Array.isArray(ev.invites) && ev.invites.length) {
                 info.push(el('div', { class: 'rsvp-line' }, ev.invites.map((inv) => {

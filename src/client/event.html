@@ -45,7 +45,8 @@
                         </div>
                     </div>
                     <p class="small" style="margin:0;">
-                        Click the hours you could make it over the next week. Times are in UTC.
+                        Click the hours you could make it over the next week.
+                        Times are in your time zone (<span id="zone-name"></span>).
                         Sending your times also counts as saying you're going.
                     </p>
                     <div class="week-wrap">
@@ -79,9 +80,11 @@
         const eventId = new URLSearchParams(window.location.search).get('id');
 
         let ev = null;
-        let picked = new Set();   // "YYYY-MM-DD|HH:00"
+        let picked = new Set();   // local "YYYY-MM-DD|HH:00"
         let otherSlots = [];      // saved times outside the grid, sent back unchanged
         const dates = nextDates(7);
+        const HOUR_MS = 60 * 60 * 1000;
+        byId('zone-name').textContent = UI.zoneName();
 
         function showPageError(message) {
             const box = byId('page-error');
@@ -96,25 +99,74 @@
             box.style.display = 'block';
         }
 
-        // The API reads times as UTC, so the days here are UTC days too.
+        // ---------- time zone helpers ----------
+        // The grid is in the viewer's local time. The API stores plain dates and
+        // times that it reads as UTC, so we convert on the way in and out.
+        function two(n) { return String(n).padStart(2, '0'); }
+        function pad(n) { return two(n) + ':00'; }
+
+        function localDateString(d) {
+            return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+        }
+
+        // Today and the next few days, in local time.
         function nextDates(count) {
             const out = [];
             const now = new Date();
             for (let i = 0; i < count; i++) {
-                const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + i));
-                out.push(d.toISOString().slice(0, 10));
+                out.push(localDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i)));
             }
             return out;
         }
 
-        function dateLabel(iso) {
-            return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', {
-                timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric',
-            });
+        function localDate(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d);
         }
 
-        function hourNum(h) { return parseInt(h, 10); }
-        function pad(n) { return String(n).padStart(2, '0') + ':00'; }
+        function dateLabel(dateStr) {
+            return localDate(dateStr).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        }
+
+        // local cell -> milliseconds since 1970
+        function cellToMs(dateStr, hour) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d, parseInt(hour, 10)).getTime();
+        }
+
+        // milliseconds -> local cell key, or null if it is not on the hour
+        function msToCell(ms) {
+            const d = new Date(ms);
+            if (d.getMinutes() !== 0 || d.getSeconds() !== 0) return null;
+            return localDateString(d) + '|' + pad(d.getHours());
+        }
+
+        // API slot (UTC date + times) -> [startMs, endMs]
+        function slotToMs(s) {
+            const start = Date.parse(s.date + 'T' + s.startTime.slice(0, 5) + ':00Z');
+            const end = Date.parse(s.date + 'T' + s.endTime.slice(0, 5) + ':00Z'); // 24:00 = next midnight
+            return [start, end];
+        }
+
+        // [startMs, endMs] -> API slots, split at midnight UTC because a slot
+        // has to stay inside one UTC date. 24:00 means the end of that date.
+        function msToSlots(start, end) {
+            const slots = [];
+            let cur = start;
+            while (cur < end) {
+                const s = new Date(cur);
+                const nextMidnight = Date.UTC(s.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate() + 1);
+                const stop = Math.min(end, nextMidnight);
+                const e = new Date(stop);
+                slots.push({
+                    date: s.toISOString().slice(0, 10),
+                    startTime: s.toISOString().slice(11, 16),
+                    endTime: stop === nextMidnight ? '24:00' : e.toISOString().slice(11, 16),
+                });
+                cur = stop;
+            }
+            return slots;
+        }
 
         // ---------- the grid ----------
         function renderGrid() {
@@ -149,33 +201,43 @@
             });
         }
 
-        // Saved blocks like 09:00-12:00 become the hour cells 09, 10 and 11.
+        // Saved UTC blocks become local hour cells. A block that doesn't line up
+        // with the grid (another day, or a half-hour zone) is kept as it is.
         function loadPicked(slots) {
             picked = new Set();
             otherSlots = [];
+            const gridKeys = new Set();
+            dates.forEach((d) => UI.HOURS.forEach((h) => gridKeys.add(d + '|' + h)));
+
             slots.forEach((s) => {
-                const start = hourNum(s.startTime);
-                const end = hourNum(s.endTime) + (s.endTime.slice(3, 5) !== '00' ? 1 : 0);
-                const fits = dates.includes(s.date) && s.startTime.slice(3, 5) === '00' && s.endTime.slice(3, 5) === '00'
-                    && UI.HOURS.includes(pad(start)) && UI.HOURS.includes(pad(end - 1));
-                if (!fits) { otherSlots.push(s); return; }
-                for (let h = start; h < end; h++) picked.add(s.date + '|' + pad(h));
+                const [start, end] = slotToMs(s);
+                const keys = [];
+                let fits = (end - start) % HOUR_MS === 0;
+                for (let t = start; fits && t < end; t += HOUR_MS) {
+                    const key = msToCell(t);
+                    if (!key || !gridKeys.has(key)) fits = false;
+                    else keys.push(key);
+                }
+                if (fits) keys.forEach((k) => picked.add(k));
+                else otherSlots.push(s);
             });
         }
 
-        // Join next-door hours into one block per stretch: 09, 10, 11 -> 09:00-12:00.
+        // Join back-to-back hours into one stretch, then turn it into UTC slots.
         function pickedToSlots() {
+            const times = [...picked].map((key) => {
+                const [date, hour] = key.split('|');
+                return cellToMs(date, hour);
+            }).sort((a, b) => a - b);
+
             const slots = [];
-            dates.forEach((date) => {
-                const hours = UI.HOURS.filter((h) => picked.has(date + '|' + h)).map(hourNum).sort((a, b) => a - b);
-                let i = 0;
-                while (i < hours.length) {
-                    let j = i;
-                    while (j + 1 < hours.length && hours[j + 1] === hours[j] + 1) j++;
-                    slots.push({ date, startTime: pad(hours[i]), endTime: pad(hours[j] + 1) });
-                    i = j + 1;
-                }
-            });
+            let i = 0;
+            while (i < times.length) {
+                let j = i;
+                while (j + 1 < times.length && times[j + 1] === times[j] + HOUR_MS) j++;
+                slots.push(...msToSlots(times[i], times[j] + HOUR_MS));
+                i = j + 1;
+            }
             return slots.concat(otherSlots);
         }
 
@@ -184,7 +246,7 @@
             try {
                 const week = await UI.loadSchedule();
                 dates.forEach((date) => {
-                    const dayName = UI.DAYS_SUN_FIRST[new Date(date + 'T00:00:00Z').getUTCDay()];
+                    const dayName = UI.DAYS_SUN_FIRST[localDate(date).getDay()];
                     (week[dayName] || []).forEach((h) => {
                         if (UI.HOURS.includes(h)) picked.add(date + '|' + h);
                     });
@@ -274,7 +336,7 @@
             const note = byId('confirmed-note');
             if (ev.confirmedStartTime) {
                 note.replaceChildren(el('strong', {}, 'Set for '),
-                    UI.formatUtc(ev.confirmedStartTime) + ' to ' + UI.formatUtc(ev.confirmedEndTime));
+                    UI.formatRange(ev.confirmedStartTime, ev.confirmedEndTime) + ' (' + UI.zoneName() + ')');
                 note.style.display = 'block';
             } else {
                 note.style.display = 'none';
