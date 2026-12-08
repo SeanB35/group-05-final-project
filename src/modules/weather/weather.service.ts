@@ -3,11 +3,20 @@
 //
 // 1. Geocoding API: place name -> latitude/longitude
 // 2. Forecast API: hourly forecast at that spot, up to 16 days ahead
+//
+// Open-Meteo limits requests per IP address, and cloud hosts share their
+// outgoing addresses between many apps, so it can refuse us even when we
+// barely use it. If it fails, we fall back to OpenStreetMap's Nominatim
+// for the place and MET Norway (https://api.met.no) for the forecast.
+// Both are free with no key, but ask for an identifying User-Agent.
 
 const GEOCODE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
+const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
+const MET_NO_URL = 'https://api.met.no/weatherapi/locationforecast/2.0/compact';
+const USER_AGENT = 'OtterSync/1.0 (ITSC 3155 student project)';
 const FORECAST_DAYS = 16;
-const TIMEOUT_MS = 5000;
+const TIMEOUT_MS = 8000;
 const CACHE_MS = 30 * 60 * 1000;
 
 export type WeatherResult =
@@ -18,7 +27,7 @@ export type WeatherResult =
       temperatureF: number;
       precipitationChance: number | null;
       summary: string;
-      source: 'Open-Meteo';
+      source: 'Open-Meteo' | 'MET Norway';
     }
   | { available: false; reason: string };
 
@@ -43,8 +52,13 @@ async function getJson(url: string): Promise<unknown> {
   const hit = cache.get(url);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value;
 
-  const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-  if (!res.ok) throw new Error(`Weather service returned ${res.status}`);
+  const res = await fetch(url, {
+    headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!res.ok) {
+    throw new Error(`${new URL(url).host} returned ${res.status}`);
+  }
   const value = await res.json();
   cache.set(url, { at: Date.now(), value });
   return value;
@@ -68,6 +82,15 @@ const US_STATES: Record<string, string> = {
 // "Charlotte, NC" -> search "Charlotte", then prefer a result in North
 // Carolina. The geocoder only matches the place name itself.
 export async function findPlace(location: string): Promise<Place | null> {
+  try {
+    return await openMeteoPlace(location);
+  } catch (err) {
+    console.error('Open-Meteo geocoding failed, trying Nominatim:', err);
+    return nominatimPlace(location);
+  }
+}
+
+async function openMeteoPlace(location: string): Promise<Place | null> {
   const [name, ...rest] = location.split(',').map((s) => s.trim());
   if (!name) return null;
 
@@ -86,6 +109,45 @@ export async function findPlace(location: string): Promise<Place | null> {
       .some((v) => wanted.includes(String(v).toLowerCase())),
   );
   return match ?? results[0];
+}
+
+async function nominatimPlace(location: string): Promise<Place | null> {
+  const url = `${NOMINATIM_URL}?q=${encodeURIComponent(location)}&format=json&limit=1&addressdetails=1`;
+  const data = (await getJson(url)) as Array<{
+    lat: string;
+    lon: string;
+    name?: string;
+    address?: Record<string, string>;
+  }>;
+  const hit = data[0];
+  if (!hit) return null;
+  const a = hit.address ?? {};
+  return {
+    name: hit.name || a.city || a.town || a.village || location.split(',')[0]!.trim(),
+    latitude: Number(hit.lat),
+    longitude: Number(hit.lon),
+    admin1: a.state,
+    country: a.country,
+    country_code: a.country_code?.toUpperCase(),
+  };
+}
+
+// MET Norway symbol codes look like "partlycloudy_day" or "lightrainshowers"
+export function describeMetSymbol(code: string): string {
+  const base = code.replace(/_(day|night|polartwilight)$/, '');
+  const words: Record<string, string> = {
+    clearsky: 'Clear sky',
+    fair: 'Mainly clear',
+    partlycloudy: 'Partly cloudy',
+    cloudy: 'Overcast',
+    fog: 'Fog',
+  };
+  if (words[base]) return words[base];
+  if (base.includes('thunder')) return 'Thunderstorm';
+  if (base.includes('sleet')) return 'Sleet';
+  if (base.includes('snow')) return base.includes('showers') ? 'Snow showers' : 'Snow';
+  if (base.includes('rain')) return base.includes('showers') ? 'Rain showers' : 'Rain';
+  return 'Unknown';
 }
 
 // WMO weather codes used by Open-Meteo
@@ -124,41 +186,120 @@ export async function forecastFor(
     return { available: false, reason: `Forecasts only go ${FORECAST_DAYS} days ahead. Check back closer to the day.` };
   }
 
+  let place: Place | null;
   try {
-    const place = await findPlace(location);
-    if (!place) return { available: false, reason: `Couldn't find "${location}". Try a city name.` };
-
-    const day = start.toISOString().slice(0, 10);
-    const url =
-      `${FORECAST_URL}?latitude=${place.latitude}&longitude=${place.longitude}` +
-      '&hourly=temperature_2m,precipitation_probability,weather_code' +
-      `&temperature_unit=fahrenheit&timezone=UTC&start_date=${day}&end_date=${day}`;
-    const data = (await getJson(url)) as {
-      hourly?: {
-        time: string[];
-        temperature_2m: number[];
-        precipitation_probability?: (number | null)[];
-        weather_code: number[];
-      };
-    };
-
-    // Hourly times come back as "YYYY-MM-DDTHH:00" in UTC
-    const hourKey = start.toISOString().slice(0, 13) + ':00';
-    const i = data.hourly?.time.indexOf(hourKey) ?? -1;
-    if (!data.hourly || i < 0) {
-      return { available: false, reason: 'No forecast for that hour yet.' };
-    }
-
-    return {
-      available: true,
-      place: [place.name, place.admin1, place.country].filter(Boolean).join(', '),
-      time: start.toISOString(),
-      temperatureF: Math.round(data.hourly.temperature_2m[i]),
-      precipitationChance: data.hourly.precipitation_probability?.[i] ?? null,
-      summary: describeWeatherCode(data.hourly.weather_code[i]),
-      source: 'Open-Meteo',
-    };
-  } catch {
+    place = await findPlace(location);
+  } catch (err) {
+    console.error('Weather: place lookup failed:', err);
     return { available: false, reason: 'The weather service is not responding right now.' };
   }
+  if (!place) return { available: false, reason: `Couldn't find "${location}". Try a city name.` };
+
+  const placeName = [place.name, place.admin1, place.country].filter(Boolean).join(', ');
+  // Hourly forecasts are for whole hours, in UTC
+  const hour = new Date(start);
+  hour.setUTCMinutes(0, 0, 0);
+
+  try {
+    return await openMeteoForecast(place, placeName, start, hour);
+  } catch (err) {
+    console.error('Open-Meteo forecast failed, trying MET Norway:', err);
+  }
+  try {
+    return await metNoForecast(place, placeName, start, hour);
+  } catch (err) {
+    console.error('MET Norway forecast failed:', err);
+    return { available: false, reason: 'The weather service is not responding right now.' };
+  }
+}
+
+async function openMeteoForecast(
+  place: Place,
+  placeName: string,
+  start: Date,
+  hour: Date,
+): Promise<WeatherResult> {
+  const day = hour.toISOString().slice(0, 10);
+  const url =
+    `${FORECAST_URL}?latitude=${place.latitude}&longitude=${place.longitude}` +
+    '&hourly=temperature_2m,precipitation_probability,weather_code' +
+    `&temperature_unit=fahrenheit&timezone=UTC&start_date=${day}&end_date=${day}`;
+  const data = (await getJson(url)) as {
+    hourly?: {
+      time: string[];
+      temperature_2m: number[];
+      precipitation_probability?: (number | null)[];
+      weather_code: number[];
+    };
+  };
+
+  // Hourly times come back as "YYYY-MM-DDTHH:00" in UTC
+  const hourKey = hour.toISOString().slice(0, 13) + ':00';
+  const i = data.hourly?.time.indexOf(hourKey) ?? -1;
+  if (!data.hourly || i < 0) {
+    return { available: false, reason: 'No forecast for that hour yet.' };
+  }
+
+  return {
+    available: true,
+    place: placeName,
+    time: start.toISOString(),
+    temperatureF: Math.round(data.hourly.temperature_2m[i]),
+    precipitationChance: data.hourly.precipitation_probability?.[i] ?? null,
+    summary: describeWeatherCode(data.hourly.weather_code[i]),
+    source: 'Open-Meteo',
+  };
+}
+
+// MET Norway gives hourly steps for about 2.5 days, then 6-hour steps out
+// to about 10 days, so we take the closest step at or before the event.
+async function metNoForecast(
+  place: Place,
+  placeName: string,
+  start: Date,
+  hour: Date,
+): Promise<WeatherResult> {
+  const lat = place.latitude.toFixed(4);
+  const lon = place.longitude.toFixed(4);
+  const data = (await getJson(`${MET_NO_URL}?lat=${lat}&lon=${lon}`)) as {
+    properties?: {
+      timeseries: Array<{
+        time: string;
+        data: {
+          instant: { details: { air_temperature: number } };
+          next_1_hours?: { summary: { symbol_code: string } };
+          next_6_hours?: { summary: { symbol_code: string } };
+          next_12_hours?: { summary: { symbol_code: string } };
+        };
+      }>;
+    };
+  };
+
+  const series = data.properties?.timeseries ?? [];
+  const target = hour.getTime();
+  let step: (typeof series)[number] | undefined;
+  for (const s of series) {
+    const t = Date.parse(s.time);
+    if (t > target) break;
+    step = s;
+  }
+  if (!step || target - Date.parse(step.time) > 6 * 60 * 60 * 1000) {
+    return { available: false, reason: 'No forecast for that hour yet. Check back closer to the day.' };
+  }
+
+  const d = step.data;
+  const symbol =
+    d.next_1_hours?.summary.symbol_code ??
+    d.next_6_hours?.summary.symbol_code ??
+    d.next_12_hours?.summary.symbol_code;
+  const celsius = d.instant.details.air_temperature;
+  return {
+    available: true,
+    place: placeName,
+    time: start.toISOString(),
+    temperatureF: Math.round((celsius * 9) / 5 + 32),
+    precipitationChance: null,
+    summary: symbol ? describeMetSymbol(symbol) : 'Unknown',
+    source: 'MET Norway',
+  };
 }

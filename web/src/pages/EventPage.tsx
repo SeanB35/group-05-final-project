@@ -364,7 +364,13 @@ function WeatherCard({ weather, location }: { weather: Weather | null; location:
         <br />
         <small className="small">
           {weather.place} · forecast by{' '}
-          <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">{weather.source}</a>
+          <a
+            href={weather.source === 'MET Norway' ? 'https://api.met.no/' : 'https://open-meteo.com/'}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {weather.source}
+          </a>
         </small>
       </span>
     </div>

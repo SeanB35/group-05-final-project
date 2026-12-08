@@ -128,6 +128,40 @@ describe('GET /api/events/:id/weather', () => {
     expect(res2.body.reason).toMatch(/not responding/);
   });
 
+  it('falls back to Nominatim and MET Norway when Open-Meteo refuses', async () => {
+    const event = await confirmedEvent('Charlotte, NC');
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.includes('open-meteo')) return new Response('limit', { status: 429 });
+      if (url.includes('nominatim')) {
+        return Response.json([
+          { lat: '35.2', lon: '-80.8', name: 'Charlotte', address: { state: 'North Carolina', country: 'United States', country_code: 'us' } },
+        ]);
+      }
+      return Response.json({
+        properties: {
+          timeseries: [
+            { time: `${tomorrow}T14:00:00Z`, data: { instant: { details: { air_temperature: 10 } }, next_1_hours: { summary: { symbol_code: 'cloudy' } } } },
+            { time: `${tomorrow}T15:00:00Z`, data: { instant: { details: { air_temperature: 20 } }, next_1_hours: { summary: { symbol_code: 'lightrainshowers_day' } } } },
+            { time: `${tomorrow}T16:00:00Z`, data: { instant: { details: { air_temperature: 30 } } } },
+          ],
+        },
+      });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const res = await request(app)
+      .get(`/api/events/${event.id}/weather`)
+      .set(bearer(ava));
+    expect(res.body).toMatchObject({
+      available: true,
+      place: 'Charlotte, North Carolina, United States',
+      temperatureF: 68,
+      precipitationChance: null,
+      summary: 'Rain showers',
+      source: 'MET Norway',
+    });
+  });
+
   it('is only for people connected to the event', async () => {
     fakeOpenMeteo();
     const event = await confirmedEvent('Charlotte');
