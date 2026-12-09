@@ -2,6 +2,7 @@ import { Link, Route, Routes } from 'react-router-dom';
 import { GuestOnly, RequireAuth } from './components/Guards';
 import { Layout } from './components/Layout';
 import { AccountPage } from './pages/AccountPage';
+import { AboutPage } from './pages/AboutPage';
 import { EventPage } from './pages/EventPage';
 import { GroupPage } from './pages/GroupPage';
 import { GroupsPage } from './pages/GroupsPage';
@@ -15,6 +16,7 @@ export function App() {
     <Routes>
       <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
       <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
+      <Route path="/about" element={<AboutPage />} />
       <Route element={<RequireAuth><Layout /></RequireAuth>}>
         <Route path="/" element={<HomePage />} />
         <Route path="/groups" element={<GroupsPage />} />

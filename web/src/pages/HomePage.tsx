@@ -104,8 +104,8 @@ export function HomePage() {
               <div className="empty">You're not in any groups yet. Make one, or accept an invite.</div>
             )}
             {home?.groups.map((g) => (
-              <Link key={g.id} to={`/groups/${g.id}`} className="group-tile" style={{ background: safeColor(g.bg, '#e0d7f1') }}>
-                <h3 style={{ color: safeColor(g.fg, '#3a2c28') }}>{g.name}</h3>
+              <Link key={g.id} to={`/groups/${g.id}`} className="group-tile" style={{ background: safeColor(g.bg, '#83b3cd') }}>
+                <h3 style={{ color: safeColor(g.fg, '#4f345a') }}>{g.name}</h3>
                 <p>
                   <strong>Next: </strong>
                   {g.nextStart ? formatLocal(g.nextStart) : g.next.replace(/^Next:\s*/, '') || 'Nothing planned yet'}
