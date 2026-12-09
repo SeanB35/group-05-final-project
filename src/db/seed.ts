@@ -39,7 +39,7 @@ export async function seed() {
     );
   }
 
-  console.log('Seeding sample data that matches the Huddle design...');
+  console.log('Seeding sample data that matches the OtterSync design...');
 
   for (const table of [
     'email_outbox',
@@ -489,8 +489,8 @@ export async function seed() {
       icon: '✓',
       is_read: false,
       created_at: hoursAgo(5),
-      title: 'Pickup game is confirmed for Friday',
-      body: 'Friday Pickup Soccer. Enough people overlap from 6:30 PM to 8:00 PM.',
+      title: 'Pickup game is confirmed',
+      body: 'Friday Pickup Soccer. Enough people can make it. Open the event to see when.',
       action_label: 'View event',
       action_url: `/groups/${gid('Friday Pickup Soccer')}/events/${pickup.event_id}`,
       related_group_id: gid('Friday Pickup Soccer'),

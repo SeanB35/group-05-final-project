@@ -214,6 +214,7 @@ describe('GET /api/groups/:groupId/events and /api/events/:id', () => {
         .set(bearer(user));
       expect(res.status).toBe(200);
       expect(res.body.groupName).toBe('Study Crew');
+      expect(res.body.creatorName).toBe('Ava');
     }
 
     const asPriya = await request(app)
@@ -356,6 +357,32 @@ describe('responding and availability', () => {
       .get(`/api/events/${event.id}`)
       .set(bearer(marcus));
     expect(detail.body.status).toBe('Confirmed');
+  });
+
+  it('joins a free stretch that crosses midnight UTC (end time 24:00)', async () => {
+    const event = await createEvent(ava, groupId, {
+      inviteEmails: ['marcus@example.com'],
+      minAttendees: 2,
+      minDurationMinutes: 120,
+    });
+
+    // 11 PM to 1 AM UTC, sent as two slots the way the web page splits it
+    const lateNight = [
+      { date: '2099-03-14', startTime: '23:00', endTime: '24:00' },
+      { date: '2099-03-15', startTime: '00:00', endTime: '01:00' },
+    ];
+    const first = await availability(event.id, ava, lateNight);
+    expect(first.status).toBe(200);
+    const res = await availability(event.id, marcus, lateNight);
+    expect(res.body.status).toBe('Confirmed');
+    expect(new Date(res.body.confirmedStartTime).toISOString()).toBe(
+      '2099-03-14T23:00:00.000Z',
+    );
+
+    const mine = await request(app)
+      .get(`/api/events/${event.id}/availability`)
+      .set(bearer(ava));
+    expect(mine.body.slots[0].endTime.slice(0, 5)).toBe('24:00');
   });
 
   it('does not confirm when people say yes but their times do not overlap', async () => {

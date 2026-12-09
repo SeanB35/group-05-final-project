@@ -4,6 +4,39 @@ import { EventsService } from './events.service.js';
 import { getNumericParam } from '../../utils/params.js';
 
 export class EventsController {
+  static async update(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ) {
+    try {
+      const event = await EventsService.updateEvent(
+        getNumericParam(req.params.id),
+        req.user!.user_id,
+        req.body,
+      );
+      return res.status(200).json(event);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  static async weather(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ) {
+    try {
+      const forecast = await EventsService.getWeather(
+        getNumericParam(req.params.id),
+        req.user!.user_id,
+      );
+      return res.status(200).json(forecast);
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async listByGroup(
     req: AuthenticatedRequest,
     res: Response,

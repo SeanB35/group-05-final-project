@@ -30,8 +30,8 @@ export function setDb(customDb: Kysely<Database>): void {
 
 export const db: Kysely<Database> = new Proxy({} as Kysely<Database>, {
   get(_target, prop) {
-    const instance = getDb() as any;
-    const value = instance[prop];
+    const instance = getDb();
+    const value = Reflect.get(instance, prop);
     return typeof value === 'function' ? value.bind(instance) : value;
   },
 });

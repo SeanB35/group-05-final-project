@@ -87,6 +87,8 @@ export class GroupsService {
         membersLabel: pluralize(memberCount, 'member'),
         memberCount,
         next,
+        // Raw start time so the browser can show it in the viewer's time zone
+        nextStart: upcoming?.confirmed_start_time ?? null,
         bg: colors.bg,
         fg: colors.fg,
         color: g.color,

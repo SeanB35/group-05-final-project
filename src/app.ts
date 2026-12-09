@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -17,27 +18,29 @@ import supportRoutes from './modules/support/support.routes.js';
 import groupInvitesRoutes from './modules/invites/invites.routes.js';
 
 export const app = express();
-const clientDir = path.join(
+
+// The React app (web/) is built into web/dist by `npm run build:web`.
+const webDir = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
-  'client',
+  '..',
+  'web',
+  'dist',
 );
+const webIndex = path.join(webDir, 'index.html');
+
+// Hosts like Render put one proxy in front of the app. Trusting it makes
+// req.ip the visitor's real address, so rate limits are per person
+// instead of one shared limit for the whole site.
+app.set('trust proxy', 1);
 
 app.use(cors({ origin: env.CORS_ORIGIN }));
 app.use(express.json({ limit: '100kb' }));
-app.use(express.static(clientDir));
+app.use(express.static(webDir));
 
 app.use('/api', apiRateLimiter);
 
 app.get(['/health', '/api/health'], (_req, res) => {
   res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
-});
-
-app.get('/', (_req, res) => {
-  res.status(200).json({
-    name: 'Huddle Group Scheduler API',
-    status: 'Server is running',
-    version: '1.0.0',
-  });
 });
 
 app.use('/api/auth', authRoutes);
@@ -51,6 +54,13 @@ app.use('/api/group-invites', groupInvitesRoutes);
 app.use('/api/support', supportRoutes);
 
 app.use('/api/v1/auth', authRoutes);
+
+// Page addresses like /groups/3 belong to the React app: send index.html
+// and let React Router pick the page. API paths still get a JSON 404.
+app.get(/^\/(?!api\/|api$).*/, (req, res, next) => {
+  if (!req.accepts('html') || !fs.existsSync(webIndex)) return next();
+  res.sendFile(webIndex);
+});
 
 app.use(notFoundHandler);
 

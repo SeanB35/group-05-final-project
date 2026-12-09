@@ -1,0 +1,34 @@
+# Continuous integration: on every push and pull request, install, lint,
+# type check, run the backend tests and build the React app. A red X on a
+# pull request means something broke before it reaches main (and Render).
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint and type check (server and React app)
+        run: npm run lint
+
+      - name: Backend tests
+        run: npm test
+
+      - name: Build the React app
+        run: npm run build:web

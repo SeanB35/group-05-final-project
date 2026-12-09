@@ -1,0 +1,26 @@
+# Render Blueprint: one web service (built from the Dockerfile) and one
+# Postgres database. In Render: New > Blueprint, then pick this repo.
+services:
+  - type: web
+    name: ottersync
+    runtime: docker
+    plan: free
+    branch: main
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ottersync-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: RATE_LIMIT_MAX
+        value: "1000"
+
+databases:
+  - name: ottersync-db
+    plan: free
+    databaseName: ottersync
+    user: ottersync

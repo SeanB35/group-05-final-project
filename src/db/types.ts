@@ -78,6 +78,7 @@ export interface EventsTable {
   name: string;
   min_duration_minutes: number;
   min_attendees: number;
+  location: ColumnType<string | null, string | null | undefined, string | null>;
   status: Generated<
     'Waiting for people' | 'Needs your reply' | 'Confirmed' | 'Cancelled'
   >;
