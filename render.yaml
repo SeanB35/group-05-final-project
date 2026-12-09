@@ -17,7 +17,7 @@ services:
       - key: JWT_REFRESH_SECRET
         generateValue: true
       - key: RATE_LIMIT_MAX
-        value: "1000"
+        value: "3000"
 
 databases:
   - name: ottersync-db

@@ -261,13 +261,18 @@ input:focus-visible, .btn:focus-visible, a:focus-visible, [role="button"]:focus-
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .key { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(79, 52, 90, 0.25); display: inline-block; }
 
-.week-wrap { overflow-x: auto; }
-.week { display: grid; grid-template-columns: 105px repeat(8, minmax(56px, 1fr)); min-width: 560px; border: 2px solid #086375; border-radius: 8px; overflow: hidden; background: #eeffff; }
+.week-wrap { overflow-x: auto; border: 2px solid #086375; border-radius: 8px; }
+.week { display: grid; grid-template-columns: 105px repeat(var(--hour-count, 8), minmax(56px, 1fr)); min-width: calc(105px + var(--hour-count, 8) * 56px); background: #eeffff; }
 .week .head { background: #83b3cd; padding: 10px 4px; text-align: center; font-size: 12px; font-weight: bold; border-right: 1px solid #086375; }
 .week .day { background: #eeffff; padding: 0 12px; display: flex; align-items: center; font-weight: bold; font-size: 14px; border-top: 1px solid #83b3cd; border-right: 1px solid #83b3cd; }
 .week .slot { height: 46px; border-top: 1px solid #83b3cd; border-right: 1px solid #83b3cd; cursor: pointer; background: #eeffff; }
 .week .slot:hover { background: #eeffff; }
 .week .slot.on { background: #affc41; }
+/* Clicking a day name fills or clears the whole day */
+.week .day[role="button"] { cursor: pointer; user-select: none; }
+.week .day[role="button"]:hover { background: #83b3cd; }
+/* The day names (and the empty corner above them) stay on screen while the hours scroll */
+.week .head:first-child, .week .day { position: sticky; left: 0; z-index: 1; box-shadow: 2px 0 0 #086375; }
 
 /* ---------- login and register ---------- */
 .auth-wrap { max-width: 760px; margin: 40px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr; gap: 0; }

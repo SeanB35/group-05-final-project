@@ -1,15 +1,36 @@
 // Dates and times. The API stores UTC; everything on screen is in the
 // viewer's own time zone.
+import type { CSSProperties } from 'react';
 import type { Slot } from '../types';
 
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 export const DAYS_SUN_FIRST = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-// Hours shown in the grids, one hour each
-export const HOURS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'];
 export const HOUR_MS = 60 * 60 * 1000;
 
 const two = (n: number) => String(n).padStart(2, '0');
 export const padHour = (n: number) => two(n) + ':00';
+
+// Hours shown in the grids, one hour each, in the viewer's local time.
+// FIRST_HOUR is when the first cell starts and LAST_HOUR is when the last cell ends,
+// so 0 and 24 give the whole day, midnight to midnight.
+export const FIRST_HOUR = 0;
+export const LAST_HOUR = 24;
+export const HOURS = Array.from({ length: LAST_HOUR - FIRST_HOUR }, (_, i) => padHour(FIRST_HOUR + i));
+
+// Tells the .week grid in theme.css how many hour columns to draw
+export const WEEK_GRID_STYLE = { '--hour-count': HOURS.length } as CSSProperties;
+
+// The grids open scrolled sideways to this hour, so people see the morning first
+// instead of midnight. They can still scroll back to the early hours.
+export const SCROLL_START_HOUR = 8;
+const DAY_COLUMN_PX = 105; // width of the day name column in theme.css
+
+// Use as the ref on a .week-wrap: scrolls the hours so SCROLL_START_HOUR is the first one showing
+export function scrollToStartHour(wrap: HTMLDivElement | null) {
+  if (!wrap) return;
+  const hourWidth = (wrap.scrollWidth - DAY_COLUMN_PX) / HOURS.length;
+  wrap.scrollLeft = hourWidth * Math.max(0, SCROLL_START_HOUR - FIRST_HOUR);
+}
 
 // '13:00' -> '01:00 PM'
 export function hourLabel(hour24: string) {

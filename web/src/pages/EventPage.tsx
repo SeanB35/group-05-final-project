@@ -7,12 +7,14 @@ import { loadSchedule } from '../lib/schedule';
 import {
   DAYS_SUN_FIRST,
   HOURS,
+  WEEK_GRID_STYLE,
   cellsToSlots,
   dateLabel,
   formatRange,
   hourLabel,
   localDate,
   nextDates,
+  scrollToStartHour,
   slotsToCells,
   zoneName,
 } from '../lib/time';
@@ -82,6 +84,21 @@ export function EventPage() {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
       else next.add(key);
+      return next;
+    });
+    setStatus('Not sent yet.');
+  }
+
+  // Clicking a date fills every hour that day, or clears them if they're already all picked
+  function toggleDay(date: string) {
+    setPicked((prev) => {
+      const keys = HOURS.map((h) => date + '|' + h);
+      const allPicked = keys.every((k) => prev.has(k));
+      const next = new Set(prev);
+      for (const k of keys) {
+        if (allPicked) next.delete(k);
+        else next.add(k);
+      }
       return next;
     });
     setStatus('Not sent yet.');
@@ -206,17 +223,17 @@ export function EventPage() {
               </div>
             </div>
             <p className="small" style={{ margin: 0 }}>
-              Click the hours you could make it over the next week. Times are in your time zone (
+              Click the hours you could make it over the next week, or click a date to pick the whole day. Times are in your time zone (
               <span id="zone-name">{zoneName()}</span>). Sending your times also counts as saying you're going.
             </p>
-            <div className="week-wrap">
-              <div className="week" id="days-grid">
+            <div className="week-wrap" ref={scrollToStartHour}>
+              <div className="week" id="days-grid" style={WEEK_GRID_STYLE}>
                 <div className="head" />
                 {HOURS.map((h) => (
                   <div className="head" key={h}>{hourLabel(h)}</div>
                 ))}
                 {dates.map((date) => (
-                  <DayRow key={date} date={date} picked={picked} onToggle={toggle} />
+                  <DayRow key={date} date={date} picked={picked} onToggle={toggle} onToggleDay={() => toggleDay(date)} />
                 ))}
               </div>
             </div>
@@ -313,10 +330,34 @@ export function EventPage() {
   );
 }
 
-function DayRow({ date, picked, onToggle }: { date: string; picked: Set<string>; onToggle: (key: string) => void }) {
+function DayRow({
+  date,
+  picked,
+  onToggle,
+  onToggleDay,
+}: {
+  date: string;
+  picked: Set<string>;
+  onToggle: (key: string) => void;
+  onToggleDay: () => void;
+}) {
   return (
     <>
-      <div className="day">{dateLabel(date)}</div>
+      <div
+        className="day"
+        role="button"
+        tabIndex={0}
+        title="Pick or clear the whole day"
+        onClick={onToggleDay}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onToggleDay();
+          }
+        }}
+      >
+        {dateLabel(date)}
+      </div>
       {HOURS.map((hour) => {
         const key = date + '|' + hour;
         const on = picked.has(key);
