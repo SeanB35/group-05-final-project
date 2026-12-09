@@ -2,7 +2,7 @@
 
 Group 5 final project. A group scheduling app with an otter theme. Members of a group propose events, add the times they're free, and the server finds the times that work for everyone.
 
-![OtterSync home page](docs/screenshot-home.png)
+![OtterSync home page](docs/OtterSyncScreenshot.jpeg)
 
 Stack: TypeScript everywhere. React 19 + React Router + Vite for the frontend, Node.js + Express + Kysely + Postgres for the API.
 
@@ -10,17 +10,17 @@ This repository holds both. The React app lives in `web/`, is built into `web/di
 
 ## Pages
 
-| Page        | Address        | File (`web/src/pages/`) | What it does                                                                    |
-| ----------- | -------------- | ----------------------- | ------------------------------------------------------------------------------- |
-| Log in      | `/login`       | `LoginPage.tsx`         | Sign in. Logged-out visitors are sent here from every other page                |
-| Sign up     | `/register`    | `RegisterPage.tsx`      | Make an account                                                                 |
-| About       | `/about`       | `AboutPage.tsx`         | Learn about OtterSync and how to get started                                    |
-| Home        | `/`            | `HomePage.tsx`          | Your groups, invites waiting on you, notifications, today's free time           |
-| Groups      | `/groups`      | `GroupsPage.tsx`        | Every group you're in, and making a new one                                     |
-| Group       | `/groups/:id`  | `GroupPage.tsx`         | Events and members. Create events, edit/delete the group (admins), invite, leave |
-| Event       | `/events/:id`  | `EventPage.tsx`         | Pick your free hours, answer Going/Can't go, edit/cancel, weather forecast      |
-| My Schedule | `/schedule`    | `SchedulePage.tsx`      | Your usual weekly free hours, used to fill in event times                       |
-| Account     | `/account`     | `AccountPage.tsx`       | Edit your name and email, notification settings, delete your account            |
+| Page        | Address       | File (`web/src/pages/`) | What it does                                                                     |
+| ----------- | ------------- | ----------------------- | -------------------------------------------------------------------------------- |
+| Log in      | `/login`      | `LoginPage.tsx`         | Sign in. Logged-out visitors are sent here from every other page                 |
+| Sign up     | `/register`   | `RegisterPage.tsx`      | Make an account                                                                  |
+| About       | `/about`      | `AboutPage.tsx`         | Learn about OtterSync and how to get started                                     |
+| Home        | `/`           | `HomePage.tsx`          | Your groups, invites waiting on you, notifications, today's free time            |
+| Groups      | `/groups`     | `GroupsPage.tsx`        | Every group you're in, and making a new one                                      |
+| Group       | `/groups/:id` | `GroupPage.tsx`         | Events and members. Create events, edit/delete the group (admins), invite, leave |
+| Event       | `/events/:id` | `EventPage.tsx`         | Pick your free hours, answer Going/Can't go, edit/cancel, weather forecast       |
+| My Schedule | `/schedule`   | `SchedulePage.tsx`      | Your usual weekly free hours, used to fill in event times                        |
+| Account     | `/account`    | `AccountPage.tsx`       | Edit your name and email, notification settings, delete your account             |
 
 Shared code: `web/src/api/` (login session, API calls with token refresh), `web/src/lib/` (time zone and schedule helpers), `web/src/components/` (layout, pop-ups, forms) and `web/src/theme.css`.
 
