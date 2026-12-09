@@ -201,8 +201,8 @@ export function EventPage() {
             <div className="spread">
               <h2 style={{ margin: 0 }}>When are you free?</h2>
               <div className="legend">
-                <span><i className="key" style={{ background: '#fff' }} /> Busy</span>
-                <span><i className="key" style={{ background: 'var(--mint)' }} /> Free</span>
+                <span><i className="key" style={{ background: '#eeffff' }} /> Busy</span>
+                <span><i className="key" style={{ background: '#affc41' }} /> Free</span>
               </div>
             </div>
             <p className="small" style={{ margin: 0 }}>

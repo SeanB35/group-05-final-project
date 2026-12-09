@@ -14,6 +14,7 @@ This repository holds both. The React app lives in `web/`, is built into `web/di
 | ----------- | -------------- | ----------------------- | ------------------------------------------------------------------------------- |
 | Log in      | `/login`       | `LoginPage.tsx`         | Sign in. Logged-out visitors are sent here from every other page                |
 | Sign up     | `/register`    | `RegisterPage.tsx`      | Make an account                                                                 |
+| About       | `/about`       | `AboutPage.tsx`         | Learn about OtterSync and how to get started                                    |
 | Home        | `/`            | `HomePage.tsx`          | Your groups, invites waiting on you, notifications, today's free time           |
 | Groups      | `/groups`      | `GroupsPage.tsx`        | Every group you're in, and making a new one                                     |
 | Group       | `/groups/:id`  | `GroupPage.tsx`         | Events and members. Create events, edit/delete the group (admins), invite, leave |

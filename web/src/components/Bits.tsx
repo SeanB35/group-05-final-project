@@ -13,7 +13,7 @@ export function Alert({ id = 'page-error', message }: { id?: string; message: st
 // Colored status label, like "Confirmed"
 export function Pill({ text, bg, fg }: { text: string; bg?: string; fg?: string }) {
   return (
-    <span className="pill" style={{ background: safeColor(bg, '#e0d7f1'), color: safeColor(fg, '#3a2c28') }}>
+    <span className="pill" style={{ background: safeColor(bg, '#83b3cd'), color: safeColor(fg, '#4f345a') }}>
       {text}
     </span>
   );

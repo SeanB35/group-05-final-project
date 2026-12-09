@@ -42,23 +42,13 @@ export function SchedulePage() {
 
   return (
     <div className="schedule-layout">
-      <aside className="box-sea">
-        <img className="side-otter" src="/img/otter-standing.jpg" alt="Drawing of an otter standing up" />
-        <h3>How it works</h3>
-        <p className="small">
-          Click an hour to mark yourself free (green). Click it again to clear it. This is your normal week and it
-          repeats every week. Hours are in your own time zone. Hit Save when you're done.
-        </p>
-        <p className="small">On an event page, "Fill from my usual week" copies these hours in for you.</p>
-      </aside>
-
       <section className="box" style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
         <Alert message={error} />
         <div className="spread">
           <h2 style={{ margin: 0 }}>Your usual week</h2>
           <div className="legend">
-            <span><i className="key" style={{ background: '#fff' }} /> Busy</span>
-            <span><i className="key" style={{ background: 'var(--mint)' }} /> Free</span>
+            <span><i className="key" style={{ background: '#eeffff' }} /> Busy</span>
+            <span><i className="key" style={{ background: '#affc41' }} /> Free</span>
           </div>
         </div>
 
@@ -80,6 +70,15 @@ export function SchedulePage() {
           <p className="status-text" id="save-status" style={{ margin: 0 }}>{status}</p>
         </div>
       </section>
+
+      <aside className="box-sea">
+        <h3>How it works</h3>
+        <p className="small">
+          Click an hour to mark yourself free (green). Click it again to clear it. This is your normal week and it
+          repeats every week. Hours are in your own time zone. Hit Save when you're done.
+        </p>
+        <p className="small">On an event page, "Fill from my usual week" copies these hours in for you.</p>
+      </aside>
     </div>
   );
 }
