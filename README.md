@@ -10,16 +10,16 @@ This repository holds both. The React app lives in `web/`, is built into `web/di
 
 ## Pages
 
-| Page        | Address        | File (`web/src/pages/`) | What it does                                                                    |
-| ----------- | -------------- | ----------------------- | ------------------------------------------------------------------------------- |
-| Log in      | `/login`       | `LoginPage.tsx`         | Sign in. Logged-out visitors are sent here from every other page                |
-| Sign up     | `/register`    | `RegisterPage.tsx`      | Make an account                                                                 |
-| Home        | `/`            | `HomePage.tsx`          | Your groups, invites waiting on you, notifications, today's free time           |
-| Groups      | `/groups`      | `GroupsPage.tsx`        | Every group you're in, and making a new one                                     |
-| Group       | `/groups/:id`  | `GroupPage.tsx`         | Events and members. Create events, edit/delete the group (admins), invite, leave |
-| Event       | `/events/:id`  | `EventPage.tsx`         | Pick your free hours, answer Going/Can't go, edit/cancel, weather forecast      |
-| My Schedule | `/schedule`    | `SchedulePage.tsx`      | Your usual weekly free hours, used to fill in event times                       |
-| Account     | `/account`     | `AccountPage.tsx`       | Edit your name and email, notification settings, delete your account            |
+| Page        | Address       | File (`web/src/pages/`) | What it does                                                                     |
+| ----------- | ------------- | ----------------------- | -------------------------------------------------------------------------------- |
+| Log in      | `/login`      | `LoginPage.tsx`         | Sign in. Logged-out visitors are sent here from every other page                 |
+| Sign up     | `/register`   | `RegisterPage.tsx`      | Make an account                                                                  |
+| Home        | `/`           | `HomePage.tsx`          | Your groups, invites waiting on you, notifications, today's free time            |
+| Groups      | `/groups`     | `GroupsPage.tsx`        | Every group you're in, and making a new one                                      |
+| Group       | `/groups/:id` | `GroupPage.tsx`         | Events and members. Create events, edit/delete the group (admins), invite, leave |
+| Event       | `/events/:id` | `EventPage.tsx`         | Pick your free hours, answer Going/Can't go, edit/cancel, weather forecast       |
+| My Schedule | `/schedule`   | `SchedulePage.tsx`      | Your usual weekly free hours, used to fill in event times                        |
+| Account     | `/account`    | `AccountPage.tsx`       | Edit your name and email, notification settings, delete your account             |
 
 Shared code: `web/src/api/` (login session, API calls with token refresh), `web/src/lib/` (time zone and schedule helpers), `web/src/components/` (layout, pop-ups, forms) and `web/src/theme.css`.
 
@@ -27,18 +27,18 @@ The otter drawings in `images/` are the originals from the team. The copies in `
 
 ## Rubric checklist
 
-| Requirement                         | Where                                                                                                   |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| TypeScript, Node.js, Express, React | `src/` (API), `web/` (React + TypeScript)                                                               |
-| Sign up, log in, session            | `/api/auth/*`, JWT access + refresh tokens, `web/src/api/client.ts`                                     |
-| User: full CRUD                     | Create: sign up. Read: `/account`. Update: `PUT /api/account/profile`. Delete: `DELETE /api/account`    |
-| Group: full CRUD                    | `POST/GET/PUT/DELETE /api/groups[/:id]`, on the Home, Groups and Group pages                            |
-| Event: full CRUD                    | `POST /api/groups/:id/events`, `GET/PUT/DELETE /api/events/:id`, on the Group and Event pages           |
-| Related tables                      | users, groups, group_members, events, event_invites, open_time_blocks, notifications, ...               |
-| Tests                               | `tests/` (Vitest + Supertest), every endpoint                                                           |
-| Deployed with Postgres              | Render, see below                                                                                       |
-| Extra: DevOps (CI)                  | `.github/workflows/ci.yml` runs lint, type checks, tests and the React build on every push and PR       |
-| Extra: external API                 | Weather for confirmed events from [Open-Meteo](https://open-meteo.com) (`src/modules/weather/`)          |
+| Requirement                         | Where                                                                                                |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| TypeScript, Node.js, Express, React | `src/` (API), `web/` (React + TypeScript)                                                            |
+| Sign up, log in, session            | `/api/auth/*`, JWT access + refresh tokens, `web/src/api/client.ts`                                  |
+| User: full CRUD                     | Create: sign up. Read: `/account`. Update: `PUT /api/account/profile`. Delete: `DELETE /api/account` |
+| Group: full CRUD                    | `POST/GET/PUT/DELETE /api/groups[/:id]`, on the Home, Groups and Group pages                         |
+| Event: full CRUD                    | `POST /api/groups/:id/events`, `GET/PUT/DELETE /api/events/:id`, on the Group and Event pages        |
+| Related tables                      | users, groups, group_members, events, event_invites, open_time_blocks, notifications, ...            |
+| Tests                               | `tests/` (Vitest + Supertest), every endpoint                                                        |
+| Deployed with Postgres              | Render, see below                                                                                    |
+| Extra: DevOps (CI)                  | `.github/workflows/ci.yml` runs lint, type checks, tests and the React build on every push and PR    |
+| Extra: external API                 | Weather for confirmed events from [Open-Meteo](https://open-meteo.com) (`src/modules/weather/`)      |
 
 - Node.js 22, TypeScript (strict), Express 4
 - PostgreSQL 17 in Docker
@@ -139,7 +139,7 @@ Migrations live in `src/db/migrations`. Add a new file there and register it in 
 
 ## Schema
 
-`001_initial_schema` is the team's original six-table schema. `002_huddle_schema` upgrades it in place: existing users are kept (`id` becomes `user_id`, a `name` is filled in from the email), and the unused scheduling tables are replaced with the tables the API needs (groups with roles, events with invitations, availability blocks, notifications, preferences, refresh tokens, group invites, support tickets and an email outbox). `003_weekly_availability` adds the table behind the My Schedule page. `npm run migrate:down` restores the original six tables when run to the start. `docs/erd` still shows the original schema and has not been updated.
+`001_initial_schema` is the team's original six-table schema. `002_huddle_schema` upgrades it in place: existing users are kept (`id` becomes `user_id`, a `name` is filled in from the email), and the unused scheduling tables are replaced with the tables the API needs (groups with roles, events with invitations, availability blocks, notifications, preferences, refresh tokens, group invites, support tickets and an email outbox). `003_weekly_availability` adds the table behind the My Schedule page. `npm run migrate:down` restores the original six tables when run to the start.
 
 ## Tests
 
@@ -210,18 +210,18 @@ The full reference is in [docs/openapi.yaml](docs/openapi.yaml). Open it in Swag
 
 Summary (all routes are under `/api` and need a bearer token unless noted):
 
-| Area          | Endpoints                                                                                                                                                   |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Auth          | `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` (these four need no token), `GET /auth/me`                             |
-| Account       | `GET` and `PUT /account/profile`, `DELETE /account`, `GET` and `PUT /account/preferences`                                                                                      |
-| Home          | `GET /home`                                                                                                                                                 |
-| My Schedule   | `GET`, `PUT` and `DELETE /schedule` (reusable weekly availability: `{"availability":{"Monday":["09:00","13:00"]}}`, hours as `09:00` or `9:00 AM`)          |
-| Groups        | `GET /groups`, `POST /groups`, `GET`, `PUT`, `DELETE /groups/{id}`, `POST /groups/{id}/invites`, `DELETE` and `PATCH /groups/{id}/members/{userId}`         |
-| Group invites | `GET /group-invites`, `POST /group-invites/{id}/accept`, `POST /group-invites/{id}/decline`                                                                 |
-| Events        | `GET` and `POST /groups/{groupId}/events`, `GET`, `PUT` and `DELETE /events/{id}`, `GET /events/{id}/weather`, `PUT /events/{id}/respond`, `GET` and `POST /events/{id}/availability`          |
-| Notifications | `GET /notifications?filter=all\|invites\|updates`, `GET /notifications/unread-count`, `PATCH /notifications/{id}/read`, `POST /notifications/mark-all-read` |
-| Support       | `POST /support/contact` (token optional)                                                                                                                    |
-| Health        | `GET /health` (outside `/api`)                                                                                                                              |
+| Area          | Endpoints                                                                                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth          | `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` (these four need no token), `GET /auth/me`                                                       |
+| Account       | `GET` and `PUT /account/profile`, `DELETE /account`, `GET` and `PUT /account/preferences`                                                                                             |
+| Home          | `GET /home`                                                                                                                                                                           |
+| My Schedule   | `GET`, `PUT` and `DELETE /schedule` (reusable weekly availability: `{"availability":{"Monday":["09:00","13:00"]}}`, hours as `09:00` or `9:00 AM`)                                    |
+| Groups        | `GET /groups`, `POST /groups`, `GET`, `PUT`, `DELETE /groups/{id}`, `POST /groups/{id}/invites`, `DELETE` and `PATCH /groups/{id}/members/{userId}`                                   |
+| Group invites | `GET /group-invites`, `POST /group-invites/{id}/accept`, `POST /group-invites/{id}/decline`                                                                                           |
+| Events        | `GET` and `POST /groups/{groupId}/events`, `GET`, `PUT` and `DELETE /events/{id}`, `GET /events/{id}/weather`, `PUT /events/{id}/respond`, `GET` and `POST /events/{id}/availability` |
+| Notifications | `GET /notifications?filter=all\|invites\|updates`, `GET /notifications/unread-count`, `PATCH /notifications/{id}/read`, `POST /notifications/mark-all-read`                           |
+| Support       | `POST /support/contact` (token optional)                                                                                                                                              |
+| Health        | `GET /health` (outside `/api`)                                                                                                                                                        |
 
 Request and response bodies use camelCase, matching the field names in the design (`membersLabel`, `pillBg`, `progress`, and so on). The profile endpoints return database column names (`avatar_color`). Every error looks like this:
 
